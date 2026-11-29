@@ -130,7 +130,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 #tray .pc.wildp{animation:goldp 1s ease-in-out infinite}
 @keyframes goldp{50%{filter:drop-shadow(0 0 9px #ffd54a) brightness(1.15)}}
 
-#home{position:fixed;inset:0;z-index:150;overflow:auto;padding:14px 14px 30px;background:radial-gradient(circle at 15% 8%,#2f7f86 0,transparent 45%),radial-gradient(circle at 90% 95%,#c2734a 0,transparent 40%),linear-gradient(180deg,#1d4e5a,#16323d)}
+#home{position:fixed;inset:0;z-index:150;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding:14px 14px 30px;background:radial-gradient(circle at 15% 8%,#2f7f86 0,transparent 45%),radial-gradient(circle at 90% 95%,#c2734a 0,transparent 40%),linear-gradient(180deg,#1d4e5a,#16323d)}
 #home.hidden{display:none}
 #home .hh{display:flex;align-items:center;justify-content:space-between;max-width:520px;margin:0 auto}
 #home .hl{font-weight:900;font-size:30px;letter-spacing:.04em;color:#fff7e8;text-shadow:0 3px 0 #3a1f0e}
@@ -800,12 +800,13 @@ function buildGrid(){
 function renderGrid(grid=G.grid){
   for(let r=0;r<N;r++)for(let c=0;c<N;c++){
     const cell=$(`c${r}_${c}`),b=cell.firstChild,v=grid[r][c];
-    cell.classList.remove('hl','void','mt');b.classList.remove('pv','zip','pre','ban','kept','keepflash','badx','stk');b.style.removeProperty('--d');
+    cell.classList.remove('hl','void','mt');b.classList.remove('pv','zip','pre','ban','kept','keepflash','badx','stk');b.style.removeProperty('--d');b.style.removeProperty('opacity');
     if(v&&v.blocked){cell.classList.add('void');b.style.display='none'}
     else if(v){b.style.display='';b.style.setProperty('--col',v.color);
       if(v.count>1){b.classList.add('stk');b.innerHTML=`<span class="k2">${v.emoji}</span><span class="k1">${v.emoji}</span><i class="cn">×${v.count}</i>`}else b.textContent=v.emoji||'';if(v.pre)b.classList.add('pre');if(v.kept)b.classList.add('kept');if(v.obj&&ITEMS[v.id]&&ITEMS[v.id].ban)b.classList.add('badx')}
     else{b.style.display='none';b.textContent=''}
   }
+  if(typeof paintSel==='function')paintSel();
 }
 function pieceEl(p,size,cls){
   const el=document.createElement('div');el.className=cls;
@@ -910,24 +911,39 @@ function endDrag(){
 }
 
 /* ---- juntar objetos repetidos ---- */
-let mdrag=null,mHintT=null;
+let mdrag=null,mHintT=null,msel=null;
+function paintSel(){
+  if(!msel)return;
+  if(!G||G.status!=='play'||!G.canMerge(msel[0],msel[1])){msel=null;return}
+  const tg=G.mergeTargets(msel[0],msel[1]);if(!tg.length){msel=null;return}
+  $(`c${msel[0]}_${msel[1]}`).firstChild.style.opacity='.45';
+  tg.forEach(([y,x])=>$(`c${y}_${x}`).classList.add('mt'));
+}
 function cellAt(x,y){const gr=$('grid').getBoundingClientRect(),cs=gr.width/N;const c=Math.floor((x-gr.left)/cs),r=Math.floor((y-gr.top)/cs);return(r>=0&&r<N&&c>=0&&c<N)?[r,c]:null}
 $('grid').addEventListener('pointerdown',e=>{
   if(busy||drag||mdrag||!G||G.status!=='play')return;
   const rc=cellAt(e.clientX,e.clientY);if(!rc)return;
-  const[r,c]=rc,tg=G.mergeTargets(r,c);if(!tg.length)return;
+  const[r,c]=rc;
+  if(msel){
+    const ms=msel;
+    if(ms[0]===r&&ms[1]===c){msel=null;renderGrid();return}
+    if(G.mergeTargets(ms[0],ms[1]).some(([y,x])=>y===r&&x===c)){msel=null;e.preventDefault();doMerge(ms[0],ms[1],r,c);return}
+    msel=null;renderGrid();
+  }
+  const tg=G.mergeTargets(r,c);if(!tg.length)return;
   e.preventDefault();hideHand();
   const v=G.grid[r][c],gh=document.createElement('div');gh.className='mghost';
   gh.innerHTML=v.emoji+(v.count>1?`<span class="cn">×${v.count}</span>`:'');document.body.appendChild(gh);
   tg.forEach(([y,x])=>$(`c${y}_${x}`).classList.add('mt'));
   $(`c${r}_${c}`).firstChild.style.opacity='.3';
-  mdrag={r,c,tg,gh,pid:e.pointerId,hover:null};
+  mdrag={r,c,tg,gh,pid:e.pointerId,hover:null,sx:e.clientX,sy:e.clientY,mv:0};
   moveM(e);beep(520,.04,'triangle',.04);
   window.addEventListener('pointermove',moveM,{passive:false});window.addEventListener('pointerup',endM);window.addEventListener('pointercancel',cancelM);
 });
 function moveM(e){
   if(!mdrag||(e.pointerId!==undefined&&mdrag.pid!==undefined&&e.pointerId!==mdrag.pid))return;
   if(e.cancelable)e.preventDefault();
+  mdrag.mv=Math.max(mdrag.mv,Math.hypot(e.clientX-mdrag.sx,e.clientY-mdrag.sy));
   const cs=setCell(),gx=e.clientX,gy=e.clientY-cs*1.1;
   mdrag.gh.style.left=gx+'px';mdrag.gh.style.top=gy+'px';
   const rc=cellAt(gx,gy);
@@ -938,17 +954,20 @@ function cleanupM(){
   window.removeEventListener('pointermove',moveM);window.removeEventListener('pointerup',endM);window.removeEventListener('pointercancel',cancelM);
   if(mdrag)mdrag.gh.remove();
 }
-function cancelM(){cleanupM();mdrag=null;renderGrid()}
+function cancelM(){cleanupM();mdrag=null;msel=null;renderGrid()}
 async function endM(){
   if(!mdrag)return;
   const m=mdrag,gh=m.gh;cleanupM();
-  if(!m.hover){mdrag=null;renderGrid();beep(160,.1,'sawtooth',.04);return}
-  busy=true;
-  const[tr,tc]=m.hover,tel=$(`c${tr}_${tc}`).getBoundingClientRect();
+  if(!m.hover){mdrag=null;msel=(m.mv<10)?[m.r,m.c]:null;renderGrid();if(msel)beep(520,.04,'triangle',.04);else beep(160,.1,'sawtooth',.04);return}
   const g2=document.createElement('div');g2.className='mghost';g2.innerHTML=gh.innerHTML;g2.style.left=gh.style.left;g2.style.top=gh.style.top;document.body.appendChild(g2);
+  busy=true;mdrag=null;
+  const tel=$(`c${m.hover[0]}_${m.hover[1]}`).getBoundingClientRect();
   try{await g2.animate([{left:gh.style.left,top:gh.style.top},{left:(tel.left+tel.width/2)+'px',top:(tel.top+tel.height*.8)+'px'}],{duration:220,easing:'ease-out',fill:'forwards'}).finished}catch(e){}
-  g2.remove();mdrag=null;
-  const info=G.mergeAt(m.r,m.c,tr,tc);
+  g2.remove();busy=false;doMerge(m.r,m.c,m.hover[0],m.hover[1]);
+}
+function doMerge(r,c,tr,tc){
+  busy=true;msel=null;
+  const info=G.mergeAt(r,c,tr,tc);
   renderGrid();renderInfo();
   if(info){
     seen.merged=true;try{localStorage.setItem('maleta5_merge','1')}catch(e){}
@@ -1144,6 +1163,7 @@ try{const p=JSON.parse(localStorage.getItem('luggifly_prog')||'null');if(p&&type
 function saveProg(){try{localStorage.setItem('luggifly_prog',JSON.stringify(prog))}catch(e){}}
 const UNLOCK_ALL=false; /* true = todos los niveles abiertos (pruebas); false = se desbloquean de uno en uno */
 const PAGE=12;let homePage=0;
+function kickHome(){const h=$('home');[0,150,600].forEach(ms=>setTimeout(()=>{h.style.overflowY='hidden';void h.offsetHeight;h.style.overflowY='auto'},ms))}
 function renderHome(){
   const n=LEVELS.length,pages=Math.ceil(n/PAGE);homePage=Math.max(0,Math.min(pages-1,homePage));
   let h=`<div class="hh"><div class="hl">🧳 LUGGIFLY</div><div class="tools"><button class="ibtn" id="hLang" style="font-size:13px;font-weight:900">${lang==='en'?'EN':'ES'}</button><button class="ibtn" id="hHelp" style="font-weight:900">❓</button><button class="ibtn" id="hSnd">${muted?'🔇':'🔊'}</button></div></div>
@@ -1166,7 +1186,7 @@ function renderHome(){
     $('home').classList.add('hidden');startLevel(i);
   });
 }
-function showHome(){hideHand&&hideHand();closeModal();homePage=Math.floor(Math.min(prog.done,LEVELS.length-1)/PAGE);renderHome();$('home').classList.remove('hidden');$('home').scrollTop=0}
+function showHome(){hideHand&&hideHand();closeModal();homePage=Math.floor(Math.min(prog.done,LEVELS.length-1)/PAGE);$('home').classList.remove('hidden');renderHome();kickHome();$('home').scrollTop=0}
 
 /* ---- cinematica del aeropuerto ---- */
 async function cinematic(lv,nx,bans,wi){
