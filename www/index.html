@@ -162,7 +162,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 
 .blk.stk{overflow:visible;background:none!important;box-shadow:none}
 .blk.stk .k1,.blk.stk .k2{position:absolute;inset:0;border-radius:6px;background:var(--col);box-shadow:inset 0 -3px 0 #0002,0 0 0 2px #ffc83d;display:flex;align-items:center;justify-content:center}
-.blk.stk .k2{transform:translate(-7px,-7px);filter:brightness(.7)}
+.blk.stk .k2{transform:translate(-5px,-5px);filter:brightness(.78)}.blk.stk .k3{position:absolute;inset:0;border-radius:6px;background:var(--col);box-shadow:inset 0 -3px 0 #0002,0 0 0 2px #ffc83d;display:flex;align-items:center;justify-content:center;transform:translate(-10px,-10px);filter:brightness(.6)}
 .blk .cn{position:absolute;left:-3px;top:-4px;font-size:9px;font-weight:900;background:#ffc83d;color:#2a1a00;border-radius:8px;padding:0 4px;line-height:13px;box-shadow:0 1px 0 #a97a00;z-index:2}
 .cell.mt .blk{animation:mtp .7s infinite}
 @keyframes mtp{50%{transform:scale(1.12);filter:drop-shadow(0 0 6px #7be0a4)}}
@@ -671,11 +671,12 @@ const ES={
 '<br>Careful: there is luggage already inside.':'<br>Ojo: hay equipaje ya dentro.',
 '<br>When you close it, the suitcase goes through the scale, the scanner and <b>your plane takes off</b> ✈️':'<br>Al cerrar, la maleta pasa por la báscula, el escáner y <b>despega tu avión</b> ✈️',
 'Pack it!':'Hacer la maleta',
+'Remove the heavy extras':'Quita lo pesado extra','OVERWEIGHT':'SOBREPESO',
 'Limited discards':'Descartes limitados',
 'You only have a few discards per level (the 🗑 number), and some pieces, like golden ones, can never be discarded. Sometimes you MUST place the piece.':'Solo tienes unos pocos descartes por nivel (el número de la 🗑) y hay piezas, como las doradas, que nunca se pueden descartar. A veces TIENES que colocar la pieza.',
 'Bad items can help':'Lo malo también ayuda',
 'To get good items in you may have to place bad ones too. Complete the line: the banned items vanish and the good ones stay ✔.':'Para meter objetos buenos a veces tienes que colocar también los malos. Completa la línea: los prohibidos desaparecen y los buenos se quedan con ✔.',
-'Every item has a weight and the suitcase has a limit. Anything still inside counts, even junk you have not zipped. Example: limit 8 kg.':'Cada objeto pesa y la maleta tiene un límite. Todo lo que siga dentro cuenta, incluso lo que no has cerrado con la cremallera. Ejemplo: límite 8 kg.',
+'Everything inside counts toward the limit (here 8 kg), even extra items you have not zipped away. Too heavy and the scanner rejects the suitcase.':'Todo lo que hay dentro cuenta para el límite (aquí 8 kg), incluso los objetos extra que no has cerrado con la cremallera. Si pesa demasiado, el escáner rechaza la maleta.',
 
 'Drag a piece':'Arrastra una pieza',
 'Drag a piece from the bottom onto the suitcase. Pieces that carry an item from your list are the ones that count.':'Arrastra una pieza de abajo a la maleta. Las piezas que llevan un objeto de tu lista son las que cuentan.',
@@ -686,7 +687,7 @@ const ES={
 'Banned items ⛔':'Objetos prohibidos ⛔',
 '💧 liquids, 🔪 blades and 🔫 weapons are banned: they must be GONE before you close the suitcase. Clear them by zipping their line, or discard the piece with 🗑.':'💧 líquidos, 🔪 cuchillos y 🔫 armas están prohibidos: tienen que haber DESAPARECIDO antes de cerrar la maleta. Límpialos cerrando su línea con la cremallera o descarta la pieza con 🗑.',
 'Stack duplicates':'Juntar repetidos',
-'Same item twice? Drag one ✔ onto the other to stack them in a single square and free space.':'¿El mismo objeto dos veces? Arrastra un ✔ sobre el otro para juntarlos en una casilla y ganar espacio.',
+'Same item twice or more? Drag one ✔ onto another to stack them (×2, ×3…) in a single square and free space.':'¿El mismo objeto dos o más veces? Arrastra un ✔ sobre otro para apilarlos (×2, ×3…) en una casilla y ganar espacio.',
 'Golden gift 🎁':'Regalo dorado 🎁',
 'Every 3 zips you get a golden piece that fits anywhere. Use it to rescue a tough spot!':'Cada 3 cremalleras recibes una pieza dorada que cabe en cualquier sitio. ¡Úsala para salir de un apuro!',
 'Watch the weight':'Cuida el peso',
@@ -803,7 +804,7 @@ function renderGrid(grid=G.grid){
     cell.classList.remove('hl','void','mt');b.classList.remove('pv','zip','pre','ban','kept','keepflash','badx','stk');b.style.removeProperty('--d');b.style.removeProperty('opacity');
     if(v&&v.blocked){cell.classList.add('void');b.style.display='none'}
     else if(v){b.style.display='';b.style.setProperty('--col',v.color);
-      if(v.count>1){b.classList.add('stk');b.innerHTML=`<span class="k2">${v.emoji}</span><span class="k1">${v.emoji}</span><i class="cn">×${v.count}</i>`}else b.textContent=v.emoji||'';if(v.pre)b.classList.add('pre');if(v.kept)b.classList.add('kept');if(v.obj&&ITEMS[v.id]&&ITEMS[v.id].ban)b.classList.add('badx')}
+      if(v.count>1){b.classList.add('stk');b.innerHTML=(v.count>2?`<span class="k3">${v.emoji}</span>`:'')+`<span class="k2">${v.emoji}</span><span class="k1">${v.emoji}</span><i class="cn">×${v.count}</i>`}else b.textContent=v.emoji||'';if(v.pre)b.classList.add('pre');if(v.kept)b.classList.add('kept');if(v.obj&&ITEMS[v.id]&&ITEMS[v.id].ban)b.classList.add('badx')}
     else{b.style.display='none';b.textContent=''}
   }
   if(typeof paintSel==='function')paintSel();
@@ -1292,20 +1293,29 @@ const HS=[
    d.list([['👕','0/1']]);await d.wait(600);await d.dragPiece(0,[3,4]);d.cells['3_4'].classList.add('x');await d.wait(300);
    d.cells['3_2'].classList.add('p');d.cells['3_2'].style.setProperty('--c','#b48cff');await d.wait(500);
    d.cells['3_4'].classList.remove('x');d.zipRow(3,[0]);d.setList(0,'1/1');await d.wait(1400)}],
- ['Stack duplicates','Same item twice? Drag one ✔ onto the other to stack them in a single square and free space.',async d=>{
-   d.grid(5,5);d.mark(1,1,'🧴','k');d.mark(3,3,'🧴','k');d.list([['🧴','2/3']]);await d.wait(700);
-   await d.dragCell([1,1],[3,3]);d.stack(3,3,2);d.cellOut(1,1);await d.wait(1300)}],
+ ['Stack duplicates','Same item twice or more? Drag one ✔ onto another to stack them (×2, ×3…) in a single square and free space.',async d=>{
+   d.grid(5,5);d.mark(1,1,'🧴','k');d.mark(1,3,'🧴','k');d.mark(3,3,'🧴','k');d.list([['🧴','3/3']]);await d.wait(700);
+   await d.dragCell([1,1],[3,3]);d.stack(3,3,2);d.cellOut(1,1);await d.wait(500);
+   await d.dragCell([1,3],[3,3]);d.stack(3,3,3);d.cellOut(1,3);await d.wait(1300)}],
  ['Golden gift 🎁','Every 3 zips you get a golden piece that fits anywhere. Use it to rescue a tough spot!',async d=>{
    d.grid(5,5);d.fill([[2,0],[2,1],[2,3],[2,4]],'#d9b98a');d.piece(0,'🎁','#ffc83d',[[0,0]]);
    await d.wait(500);await d.dragPiece(0,[2,2]);await d.wait(300);d.zipRow(2,[]);await d.wait(1200)}],
- ['Watch the weight','Every item has a weight and the suitcase has a limit. Anything still inside counts, even junk you have not zipped. Example: limit 8 kg.',async d=>{
-   d.grid(1,1);d.g.style.display='none';const L=[['👟','2 kg'],['👕','1 kg'],['🏋️','6 kg']];
-   const bx=document.createElement('div');bx.style.cssText='position:absolute;left:24px;right:24px;top:14px;font-size:20px;font-weight:900;display:flex;flex-direction:column;gap:6px';d.stage.appendChild(bx);
-   const tot=document.createElement('div');tot.style.cssText='position:absolute;left:24px;right:24px;bottom:50px;text-align:center;font-size:22px;font-weight:900';d.stage.appendChild(tot);
-   d.bar();d.big.style.display='none';let sum=0;
-   for(const[e,k]of L){const r=document.createElement('div');r.textContent=e+'  '+k;bx.appendChild(r);sum+=parseFloat(k);d.br.style.width=Math.min(100,sum/8*100)+'%';tot.textContent=sum+' / 8 kg';tot.style.color=sum>8?'#ff7a6e':'#7be0a4';await d.wait(900)}
-   tot.textContent='9 / 8 kg ⚖️ ✖ OVERWEIGHT';await d.wait(1300);
-   bx.lastChild.style.cssText='text-decoration:line-through;opacity:.4';sum=3;d.br.style.width='37%';tot.textContent='3 / 8 kg ✅';tot.style.color='#7be0a4';await d.wait(1600)}],
+ ['Watch the weight','Everything inside counts toward the limit (here 8 kg), even extra items you have not zipped away. Too heavy and the scanner rejects the suitcase.',async d=>{
+   d.grid(4,5);
+   const bar=document.createElement('div');bar.className='dbar';bar.style.bottom='80px';bar.innerHTML='<i></i>';d.stage.appendChild(bar);const fill=bar.firstChild;fill.style.width='0%';
+   const tot=document.createElement('div');tot.style.cssText='position:absolute;left:0;right:0;bottom:100px;text-align:center;font-weight:900;font-size:16px';d.stage.appendChild(tot);
+   const set=(kg,msg,col)=>{fill.style.width=Math.min(100,kg/8*100)+'%';tot.textContent=kg+' / 8 kg '+(msg||'');tot.style.color=col||'#fff'};
+   const ok=document.createElement('div');ok.className='dbtn';ok.style.cssText='position:absolute;top:14px;left:8px;width:84px;text-align:center;font-weight:900;font-size:12px';ok.textContent='🧳 '+t('Close suitcase');d.stage.appendChild(ok);
+   d.list([['👟','1/1'],['👕','1/1']]);set(0);
+   d.piece(0,'👟','#7b8cff',[[0,0],[0,1]]);d.piece(1,'👕','#6ad39a',[[0,0]]);d.piece(2,'🏋️','#ff9a5a',[[0,0],[0,1],[1,0]]);
+   d.tray.style.bottom='4px';d.tray.style.top='auto';await d.wait(600);
+   await d.dragPiece(0,[0,0]);set(2);await d.wait(400);
+   await d.dragPiece(1,[0,3]);set(3,'','#7be0a4');await d.wait(400);
+   await d.dragPiece(2,[2,1]);set(9,'⚖️ +1','#ff7a6e');await d.wait(800);
+   const[x,y]=d.pos(ok);await d.moveFin(x,y-6,600);d.fin.classList.add('tap');ok.classList.add('hit');await d.wait(300);
+   tot.textContent='🚨 '+t('OVERWEIGHT')+' +1 kg';ok.classList.remove('hit');d.fin.classList.remove('tap');d.cellX([[2,1],[2,2],[3,1]]);await d.wait(1800);
+   d.cells['2_1'].className='dc out';d.cells['2_2'].className='dc out';d.cells['3_1'].className='dc out';set(3,'✅','#7be0a4');await d.wait(900);
+   tot.textContent=t('Remove the heavy extras')+' 🏋️ → 3 / 8 kg ✅';await d.wait(1800)}],
  ['Surprises','🐕 A dog may grab a packed item, and 👶 a kid may toss in a banned one. Check your suitcase before closing it!',async d=>{
    d.grid(5,5);d.mark(2,2,'👟','k');await d.wait(600);d.dogSteal(2,2);await d.wait(1600)}]
 ];
