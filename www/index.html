@@ -7,7 +7,7 @@
 <style>
 :root{--ink:#fff7e8;--dim:#cbb99a;--gold:#ffc83d;--cell:30px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;min-height:100%;overscroll-behavior:none}
+html{height:100%;overflow:hidden}html,body{margin:0;overscroll-behavior:none}body{height:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none;
   background:radial-gradient(circle at 15% 8%,#2f7f86 0,transparent 45%),radial-gradient(circle at 90% 95%,#c2734a 0,transparent 40%),linear-gradient(180deg,#1d4e5a,#16323d);background-attachment:fixed}
 button{font:inherit;color:inherit;border:0;cursor:pointer}
@@ -159,9 +159,10 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 @keyframes shk{25%{transform:translateX(-3px) rotate(-4deg)}75%{transform:translateX(3px) rotate(4deg)}}
 
 /* v6: objetos juntos */
-.blk.stk{overflow:visible;box-shadow:3px -3px 0 -1px var(--col),3px -3px 0 0 #0004,0 0 0 2px #ffc83d,inset 0 -3px 0 #0002}
-.blk .e2{position:absolute;left:-9%;top:-9%;opacity:.85;transform:scale(.86);filter:saturate(.7)}
-.blk .e1{position:relative}
+
+.blk.stk{overflow:visible;background:none!important;box-shadow:none}
+.blk.stk .k1,.blk.stk .k2{position:absolute;inset:0;border-radius:6px;background:var(--col);box-shadow:inset 0 -3px 0 #0002,0 0 0 2px #ffc83d;display:flex;align-items:center;justify-content:center}
+.blk.stk .k2{transform:translate(-7px,-7px);filter:brightness(.7)}
 .blk .cn{position:absolute;left:-3px;top:-4px;font-size:9px;font-weight:900;background:#ffc83d;color:#2a1a00;border-radius:8px;padding:0 4px;line-height:13px;box-shadow:0 1px 0 #a97a00;z-index:2}
 .cell.mt .blk{animation:mtp .7s infinite}
 @keyframes mtp{50%{transform:scale(1.12);filter:drop-shadow(0 0 6px #7be0a4)}}
@@ -170,15 +171,18 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .mghost .cn{font-size:10px;position:absolute;right:-8px;top:-4px;background:#ffc83d;color:#2a1a00;border-radius:8px;padding:0 4px;font-weight:900}
 
 #coach.good{text-align:center}
-#help{position:fixed;inset:0;z-index:120;background:#000b;display:flex;align-items:center;justify-content:center;padding:12px}
+#help{position:fixed;inset:0;z-index:300;background:#000b;display:flex;align-items:center;justify-content:center;padding:12px}
 #help.hidden{display:none}
 .hbox{width:min(440px,100%);background:linear-gradient(#173a45,#0f2a33);border:2px solid #ffc83d55;border-radius:20px;padding:14px;color:#fff;box-shadow:0 20px 60px #000a}
-.htitle{font-weight:900;font-size:18px;text-align:center;margin-bottom:8px;color:#ffe27a}
-.hstage{position:relative;height:300px;background:#0b1e25;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.htitle{font-weight:900;font-size:18px;text-align:center;margin:0 36px 8px;color:#ffe27a}
+.hstage{position:relative;height:min(300px,38vh);min-height:230px;background:#0b1e25;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .hcap{min-height:58px;margin:10px 4px 4px;font-size:15px;line-height:1.35;text-align:center}
 .hdots{display:flex;gap:6px;justify-content:center;margin:4px 0 10px}
 .hdots i{width:8px;height:8px;border-radius:50%;background:#fff3}.hdots i.on{background:#ffc83d}
-.hbtns{display:flex;gap:8px}.hbtns .btn{flex:0 0 auto;padding:10px 16px}.hbtns #hClose{flex:1}
+.hbtns{display:flex;gap:8px;align-items:stretch}.hbtns button{border-radius:12px;font-weight:900;font-size:17px;padding:11px 18px;background:#ffffff22;color:#fff;box-shadow:0 3px 0 #0006}
+.hbtns #hlpClose{flex:1;background:#ffc83d;color:#2a1a00}
+#hlpX{position:absolute;right:8px;top:8px;width:34px;height:34px;border-radius:50%;background:#ffffff22;color:#fff;font-size:16px;font-weight:900}
+.hbox{position:relative;max-height:calc(100vh - 24px);overflow:auto}
 .dg{position:absolute;left:50%;top:14px;transform:translateX(-50%);display:grid;gap:2px;background:#e9dcc0;padding:5px;border-radius:8px;border:3px solid #7a4a25}
 .dc{width:30px;height:30px;border-radius:5px;background:#f5ead0;position:relative;display:flex;align-items:center;justify-content:center;font-size:19px;transition:all .3s}
 .dc.p{background:var(--c);box-shadow:inset 0 -3px 0 #0003}
@@ -244,7 +248,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 </div>
 <button id="rotFab">↻</button>
 <div id="home" class="hidden"></div>
-<div id="help" class="hidden"><div class="hbox"><div class="htitle" id="hTitle"></div><div class="hstage" id="hStage"></div><div class="hcap" id="hCap"></div><div class="hdots" id="hDots"></div><div class="hbtns"><button class="btn" id="hPrev">‹</button><button class="btn go" id="hNext">›</button><button class="btn" id="hClose"></button></div></div></div>
+<div id="help" class="hidden"><div class="hbox"><button id="hlpX">✕</button><div class="htitle" id="hTitle"></div><div class="hstage" id="hStage"></div><div class="hcap" id="hCap"></div><div class="hdots" id="hDots"></div><div class="hbtns"><button id="hlpPrev">‹</button><button id="hlpClose"></button><button id="hlpNext">›</button></div></div></div>
 <div id="modal" class="hidden"><div class="panel" id="panel"></div></div>
 
 <script>
@@ -667,6 +671,12 @@ const ES={
 '<br>Careful: there is luggage already inside.':'<br>Ojo: hay equipaje ya dentro.',
 '<br>When you close it, the suitcase goes through the scale, the scanner and <b>your plane takes off</b> ✈️':'<br>Al cerrar, la maleta pasa por la báscula, el escáner y <b>despega tu avión</b> ✈️',
 'Pack it!':'Hacer la maleta',
+'Limited discards':'Descartes limitados',
+'You only have a few discards per level (the 🗑 number), and some pieces, like golden ones, can never be discarded. Sometimes you MUST place the piece.':'Solo tienes unos pocos descartes por nivel (el número de la 🗑) y hay piezas, como las doradas, que nunca se pueden descartar. A veces TIENES que colocar la pieza.',
+'Bad items can help':'Lo malo también ayuda',
+'To get good items in you may have to place bad ones too. Complete the line: the banned items vanish and the good ones stay ✔.':'Para meter objetos buenos a veces tienes que colocar también los malos. Completa la línea: los prohibidos desaparecen y los buenos se quedan con ✔.',
+'Every item has a weight and the suitcase has a limit. Anything still inside counts, even junk you have not zipped. Example: limit 8 kg.':'Cada objeto pesa y la maleta tiene un límite. Todo lo que siga dentro cuenta, incluso lo que no has cerrado con la cremallera. Ejemplo: límite 8 kg.',
+
 'Drag a piece':'Arrastra una pieza',
 'Drag a piece from the bottom onto the suitcase. Pieces that carry an item from your list are the ones that count.':'Arrastra una pieza de abajo a la maleta. Las piezas que llevan un objeto de tu lista son las que cuentan.',
 'Rotate':'Girar',
@@ -674,7 +684,7 @@ const ES={
 'Fill a line = zip':'Línea completa = cremallera',
 'Complete a full row or column and it zips shut: the items you needed stay ✔ and everything else disappears, freeing space.':'Completa una fila o columna y se cierra la cremallera: los objetos que necesitabas se quedan con ✔ y el resto desaparece, liberando espacio.',
 'Banned items ⛔':'Objetos prohibidos ⛔',
-'💧 liquids, 🔪 blades and 🔫 weapons are banned at the scanner. Do not zip them! Discard the piece with 🗑 or clear the line.':'💧 líquidos, 🔪 cuchillos y 🔫 armas están prohibidos en el escáner. ¡No los cierres! Descarta la pieza con 🗑 o limpia la línea.',
+'💧 liquids, 🔪 blades and 🔫 weapons are banned: they must be GONE before you close the suitcase. Clear them by zipping their line, or discard the piece with 🗑.':'💧 líquidos, 🔪 cuchillos y 🔫 armas están prohibidos: tienen que haber DESAPARECIDO antes de cerrar la maleta. Límpialos cerrando su línea con la cremallera o descarta la pieza con 🗑.',
 'Stack duplicates':'Juntar repetidos',
 'Same item twice? Drag one ✔ onto the other to stack them in a single square and free space.':'¿El mismo objeto dos veces? Arrastra un ✔ sobre el otro para juntarlos en una casilla y ganar espacio.',
 'Golden gift 🎁':'Regalo dorado 🎁',
@@ -793,7 +803,7 @@ function renderGrid(grid=G.grid){
     cell.classList.remove('hl','void','mt');b.classList.remove('pv','zip','pre','ban','kept','keepflash','badx','stk');b.style.removeProperty('--d');
     if(v&&v.blocked){cell.classList.add('void');b.style.display='none'}
     else if(v){b.style.display='';b.style.setProperty('--col',v.color);
-      if(v.count>1){b.classList.add('stk');b.innerHTML=`<span class="e2">${v.emoji}</span><span class="e1">${v.emoji}</span><i class="cn">×${v.count}</i>`}else b.textContent=v.emoji||'';if(v.pre)b.classList.add('pre');if(v.kept)b.classList.add('kept');if(v.obj&&ITEMS[v.id]&&ITEMS[v.id].ban)b.classList.add('badx')}
+      if(v.count>1){b.classList.add('stk');b.innerHTML=`<span class="k2">${v.emoji}</span><span class="k1">${v.emoji}</span><i class="cn">×${v.count}</i>`}else b.textContent=v.emoji||'';if(v.pre)b.classList.add('pre');if(v.kept)b.classList.add('kept');if(v.obj&&ITEMS[v.id]&&ITEMS[v.id].ban)b.classList.add('badx')}
     else{b.style.display='none';b.textContent=''}
   }
 }
@@ -1136,7 +1146,7 @@ const UNLOCK_ALL=false; /* true = todos los niveles abiertos (pruebas); false = 
 const PAGE=12;let homePage=0;
 function renderHome(){
   const n=LEVELS.length,pages=Math.ceil(n/PAGE);homePage=Math.max(0,Math.min(pages-1,homePage));
-  let h=`<div class="hh"><div class="hl">🧳 LUGGIFLY</div><div class="tools"><button class="ibtn" id="hLang" style="font-size:13px;font-weight:900">${lang==='en'?'EN':'ES'}</button><button class="ibtn" id="hSnd">${muted?'🔇':'🔊'}</button></div></div>
+  let h=`<div class="hh"><div class="hl">🧳 LUGGIFLY</div><div class="tools"><button class="ibtn" id="hLang" style="font-size:13px;font-weight:900">${lang==='en'?'EN':'ES'}</button><button class="ibtn" id="hHelp" style="font-weight:900">❓</button><button class="ibtn" id="hSnd">${muted?'🔇':'🔊'}</button></div></div>
   <div class="hs"><span>${prog.done>=n?t('🎉 You visited every destination!'):t('Pick your next destination ✈️')}</span><span>${t('{0} / {1} destinations',Math.min(prog.done,n),n)}</span></div>
   <div class="hnav"><button class="ibtn" id="hPrev" ${homePage<=0?'disabled':''}>◀</button><b>${t('World {0}',homePage+1)} <small>· ${homePage+1}/${pages}</small></b><button class="ibtn" id="hNext" ${homePage>=pages-1?'disabled':''}>▶</button></div><div id="hgrid">`;
   for(let i=homePage*PAGE;i<Math.min(n,(homePage+1)*PAGE);i++){
@@ -1146,6 +1156,7 @@ function renderHome(){
   h+='</div>';
   $('home').innerHTML=h;
   $('hLang').onclick=()=>{lang=lang==='en'?'es':'en';try{localStorage.setItem('maleta_lang',lang)}catch(e){}applyLang()};
+  $('hHelp').onclick=openHelp;
   $('hSnd').onclick=()=>{muted=!muted;$('bSnd').textContent=muted?'🔇':'🔊';renderHome()};
   $('hPrev').onclick=()=>{homePage--;renderHome();$('home').scrollTop=0};
   $('hNext').onclick=()=>{homePage++;renderHome();$('home').scrollTop=0};
@@ -1249,17 +1260,32 @@ const HS=[
    d.grid(5,5);d.fill([[3,0],[3,1],[3,3],[3,4]],'#b48cff');d.mark(3,0,'🧴');
    d.piece(0,'🟪','#b48cff',[[0,0]]);d.list([['🧴','0/1']]);await d.wait(500);
    await d.dragPiece(0,[3,2]);await d.wait(300);d.zipRow(3,[0]);d.setList(0,'1/1');await d.wait(1300)}],
- ['Banned items ⛔','💧 liquids, 🔪 blades and 🔫 weapons are banned at the scanner. Do not zip them! Discard the piece with 🗑 or clear the line.',async d=>{
+ ['Banned items ⛔','💧 liquids, 🔪 blades and 🔫 weapons are banned: they must be GONE before you close the suitcase. Clear them by zipping their line, or discard the piece with 🗑.',async d=>{
    d.grid(5,5);d.piece(0,'💧','#ffd24a',[[0,0],[0,1]]);d.bin();await d.wait(500);
-   await d.dragPiece(0,[2,1]);d.cellX([[2,1],[2,2]]);await d.wait(900);d.undoPlace();await d.tapBin();await d.wait(800)}],
+   await d.dragPiece(0,[2,1]);d.cellX([[2,1],[2,2]]);await d.wait(900);d.undoPlace();await d.tapBin(0);await d.wait(800)}],
+ ['Limited discards','You only have a few discards per level (the 🗑 number), and some pieces, like golden ones, can never be discarded. Sometimes you MUST place the piece.',async d=>{
+   d.grid(5,5);d.piece(0,'🔪','#ffd24a',[[0,0]]);d.piece(1,'💧','#ffd24a',[[0,0]]);d.piece(2,'🔫','#ffd24a',[[0,0]]);d.bin(2);await d.wait(600);
+   await d.tapBin(0);d.setBin(1);await d.wait(300);await d.tapBin(1);d.setBin(0);await d.wait(300);
+   await d.tapBin(2,true);await d.wait(500);await d.dragPiece(2,[2,2]);d.cellX([[2,2]]);await d.wait(1000)}],
+ ['Bad items can help','To get good items in you may have to place bad ones too. Complete the line: the banned items vanish and the good ones stay ✔.',async d=>{
+   d.grid(5,5);d.fill([[3,0],[3,1],[3,3]],'#b48cff');d.mark(3,0,'👕');d.piece(0,'💧','#ffd24a',[[0,0]]);
+   d.list([['👕','0/1']]);await d.wait(600);await d.dragPiece(0,[3,4]);d.cells['3_4'].classList.add('x');await d.wait(300);
+   d.cells['3_2'].classList.add('p');d.cells['3_2'].style.setProperty('--c','#b48cff');await d.wait(500);
+   d.cells['3_4'].classList.remove('x');d.zipRow(3,[0]);d.setList(0,'1/1');await d.wait(1400)}],
  ['Stack duplicates','Same item twice? Drag one ✔ onto the other to stack them in a single square and free space.',async d=>{
    d.grid(5,5);d.mark(1,1,'🧴','k');d.mark(3,3,'🧴','k');d.list([['🧴','2/3']]);await d.wait(700);
    await d.dragCell([1,1],[3,3]);d.stack(3,3,2);d.cellOut(1,1);await d.wait(1300)}],
  ['Golden gift 🎁','Every 3 zips you get a golden piece that fits anywhere. Use it to rescue a tough spot!',async d=>{
    d.grid(5,5);d.fill([[2,0],[2,1],[2,3],[2,4]],'#d9b98a');d.piece(0,'🎁','#ffc83d',[[0,0]]);
    await d.wait(500);await d.dragPiece(0,[2,2]);await d.wait(300);d.zipRow(2,[]);await d.wait(1200)}],
- ['Watch the weight','Heavier items fill the bar. Keep it under the limit, pack everything on the list, then close the suitcase!',async d=>{
-   d.grid(3,3);d.bar();await d.wait(400);d.setBar(35);await d.wait(900);d.setBar(70);await d.wait(900);d.setBar(92);await d.wait(1300)}],
+ ['Watch the weight','Every item has a weight and the suitcase has a limit. Anything still inside counts, even junk you have not zipped. Example: limit 8 kg.',async d=>{
+   d.grid(1,1);d.g.style.display='none';const L=[['👟','2 kg'],['👕','1 kg'],['🏋️','6 kg']];
+   const bx=document.createElement('div');bx.style.cssText='position:absolute;left:24px;right:24px;top:14px;font-size:20px;font-weight:900;display:flex;flex-direction:column;gap:6px';d.stage.appendChild(bx);
+   const tot=document.createElement('div');tot.style.cssText='position:absolute;left:24px;right:24px;bottom:50px;text-align:center;font-size:22px;font-weight:900';d.stage.appendChild(tot);
+   d.bar();d.big.style.display='none';let sum=0;
+   for(const[e,k]of L){const r=document.createElement('div');r.textContent=e+'  '+k;bx.appendChild(r);sum+=parseFloat(k);d.br.style.width=Math.min(100,sum/8*100)+'%';tot.textContent=sum+' / 8 kg';tot.style.color=sum>8?'#ff7a6e':'#7be0a4';await d.wait(900)}
+   tot.textContent='9 / 8 kg ⚖️ ✖ OVERWEIGHT';await d.wait(1300);
+   bx.lastChild.style.cssText='text-decoration:line-through;opacity:.4';sum=3;d.br.style.width='37%';tot.textContent='3 / 8 kg ✅';tot.style.color='#7be0a4';await d.wait(1600)}],
  ['Surprises','🐕 A dog may grab a packed item, and 👶 a kid may toss in a banned one. Check your suitcase before closing it!',async d=>{
    d.grid(5,5);d.mark(2,2,'👟','k');await d.wait(600);d.dogSteal(2,2);await d.wait(1600)}]
 ];
@@ -1292,8 +1318,8 @@ function mkDemo(stage,tok){
      P.p.style.visibility='hidden';P.placed=[r,c];D.fin.classList.remove('tap');await D.moveFin(tx+30,ty+60,400)},
    undoPlace(){const P=D.pcs[0];if(!P.placed)return;const[r,c]=P.placed;P.cells.forEach(([dr,dc])=>{const e=D.cells[(r+dr)+'_'+(c+dc)];e.className='dc';e.textContent='';e.style.removeProperty('--c')});P.p.style.visibility='';P.p.style.transform='none'},
    async tapBtn(){const[x,y]=D.pos(D.pcs[0].p);await D.moveFin(x+45,y+30,500);D.fin.classList.add('tap');await D.wait(200);D.fin.classList.remove('tap')},
-   bin(){const b=document.createElement('div');b.className='dbtn';b.textContent='🗑';D.tray.appendChild(b);D.b=b},
-   async tapBin(){const[x,y]=D.pos(D.b);await D.moveFin(x,y,600);D.fin.classList.add('tap');D.b.classList.add('hit');await D.wait(300);D.pcs[0].p.style.opacity=0;D.fin.classList.remove('tap');D.b.classList.remove('hit')},
+   bin(n){const b=document.createElement('div');b.className='dbtn';b.textContent=n===undefined?'🗑':'🗑 '+n;D.tray.appendChild(b);D.b=b},setBin(n){D.b.textContent='🗑 '+n},
+   async tapBin(i,deny){const[x,y]=D.pos(D.b);await D.moveFin(x,y,600);D.fin.classList.add('tap');D.b.classList.add('hit');await D.wait(300);if(deny){D.b.textContent='🚫 0';D.b.animate([{transform:'translateX(-4px)'},{transform:'translateX(4px)'}],{duration:90,iterations:4})}else D.pcs[i].p.style.opacity=0;D.fin.classList.remove('tap');D.b.classList.remove('hit')},
    cellX(a){a.forEach(([r,c])=>D.cells[r+'_'+c].classList.add('x'))},
    zipRow(r,keep){for(let c=0;c<D.C;c++){const e=D.cells[r+'_'+c];if(keep.includes(c)){e.classList.add('k');e.style.setProperty('--c','#2fbf71')}else e.classList.add('out')}},
    async dragCell([r,c],[r2,c2]){const[x,y]=D.pos(D.cells[r+'_'+c]);await D.moveFin(x,y,500);D.fin.classList.add('tap');await D.wait(150);
@@ -1321,12 +1347,12 @@ async function showSlide(i){
   }
 }
 let hAuto=null;
-function openHelp(){hi=0;$('help').classList.remove('hidden');$('hClose').textContent=t('Got it!');showSlide(0);clearInterval(hAuto);hAuto=setInterval(()=>{if($('help').classList.contains('hidden'))clearInterval(hAuto);else showSlide(hi+1)},13000)}
+function openHelp(){hi=0;$('help').classList.remove('hidden');$('hlpClose').textContent=t('Got it!');showSlide(0);clearInterval(hAuto);hAuto=setInterval(()=>{if($('help').classList.contains('hidden'))clearInterval(hAuto);else showSlide(hi+1)},13000)}
 function closeHelp(){$('help').classList.add('hidden');hTok++;clearInterval(hAuto);try{localStorage.setItem('maleta5_help','1')}catch(e){}}
 $('bHelp').onclick=()=>{if(!busy)openHelp()};
-$('hClose').onclick=closeHelp;
-$('hNext').onclick=()=>{clearInterval(hAuto);showSlide(hi+1)};
-$('hPrev').onclick=()=>{clearInterval(hAuto);showSlide(hi-1)};
+$('hlpClose').onclick=closeHelp;$('hlpX').onclick=closeHelp;
+$('hlpNext').onclick=()=>{clearInterval(hAuto);showSlide(hi+1)};
+$('hlpPrev').onclick=()=>{clearInterval(hAuto);showSlide(hi-1)};
 /* ---- botones ---- */
 $('bHome').onclick=()=>{if(!busy)showHome()};
 $('bClose').onclick=closeSuitcase;
@@ -1337,6 +1363,7 @@ $('bSnd').onclick=()=>{muted=!muted;$('bSnd').textContent=muted?'🔇':'🔊'};
 window.addEventListener('resize',()=>{if(G){setCell();renderTray()}});
 document.addEventListener('touchmove',e=>{if(drag||mdrag)e.preventDefault()},{passive:false});
 applyLang();showHome();
+try{if(!localStorage.getItem('maleta5_help')&&prog.done===0)setTimeout(openHelp,500)}catch(e){}
 </script>
 </body>
 </html>
