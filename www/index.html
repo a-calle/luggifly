@@ -157,6 +157,46 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 @keyframes bob{to{transform:translateY(-.15em) rotate(8deg)}}
 .cell.shake .blk{animation:shk .25s 3}
 @keyframes shk{25%{transform:translateX(-3px) rotate(-4deg)}75%{transform:translateX(3px) rotate(4deg)}}
+
+/* v6: objetos juntos */
+.blk.stk{overflow:visible;box-shadow:3px -3px 0 -1px var(--col),3px -3px 0 0 #0004,0 0 0 2px #ffc83d,inset 0 -3px 0 #0002}
+.blk .e2{position:absolute;left:-9%;top:-9%;opacity:.85;transform:scale(.86);filter:saturate(.7)}
+.blk .e1{position:relative}
+.blk .cn{position:absolute;left:-3px;top:-4px;font-size:9px;font-weight:900;background:#ffc83d;color:#2a1a00;border-radius:8px;padding:0 4px;line-height:13px;box-shadow:0 1px 0 #a97a00;z-index:2}
+.cell.mt .blk{animation:mtp .7s infinite}
+@keyframes mtp{50%{transform:scale(1.12);filter:drop-shadow(0 0 6px #7be0a4)}}
+.cell.mt{background:#7be0a455}
+.mghost{position:fixed;z-index:110;pointer-events:none;font-size:calc(var(--cell)*.7);line-height:1;filter:drop-shadow(0 8px 6px #0007);transform:translate(-50%,-70%)}
+.mghost .cn{font-size:10px;position:absolute;right:-8px;top:-4px;background:#ffc83d;color:#2a1a00;border-radius:8px;padding:0 4px;font-weight:900}
+
+#coach.good{text-align:center}
+#help{position:fixed;inset:0;z-index:120;background:#000b;display:flex;align-items:center;justify-content:center;padding:12px}
+#help.hidden{display:none}
+.hbox{width:min(440px,100%);background:linear-gradient(#173a45,#0f2a33);border:2px solid #ffc83d55;border-radius:20px;padding:14px;color:#fff;box-shadow:0 20px 60px #000a}
+.htitle{font-weight:900;font-size:18px;text-align:center;margin-bottom:8px;color:#ffe27a}
+.hstage{position:relative;height:300px;background:#0b1e25;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.hcap{min-height:58px;margin:10px 4px 4px;font-size:15px;line-height:1.35;text-align:center}
+.hdots{display:flex;gap:6px;justify-content:center;margin:4px 0 10px}
+.hdots i{width:8px;height:8px;border-radius:50%;background:#fff3}.hdots i.on{background:#ffc83d}
+.hbtns{display:flex;gap:8px}.hbtns .btn{flex:0 0 auto;padding:10px 16px}.hbtns #hClose{flex:1}
+.dg{position:absolute;left:50%;top:14px;transform:translateX(-50%);display:grid;gap:2px;background:#e9dcc0;padding:5px;border-radius:8px;border:3px solid #7a4a25}
+.dc{width:30px;height:30px;border-radius:5px;background:#f5ead0;position:relative;display:flex;align-items:center;justify-content:center;font-size:19px;transition:all .3s}
+.dc.p{background:var(--c);box-shadow:inset 0 -3px 0 #0003}
+.dc.k::after{content:'✔';position:absolute;right:-2px;bottom:-2px;font-size:10px;background:#2fbf71;border-radius:50%;width:14px;height:14px;line-height:14px;text-align:center}
+.dc.x{background:#ff5a52!important;animation:dsh .3s 3}
+.dc.out{opacity:0;transform:scale(.3)}
+.dc.stk{overflow:visible;box-shadow:3px -3px 0 -1px var(--c),0 0 0 2px #ffc83d}
+.dc .cn{position:absolute;left:-4px;top:-5px;font-size:9px;font-weight:900;background:#ffc83d;color:#2a1a00;border-radius:8px;padding:0 4px}
+@keyframes dsh{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.dtray{position:absolute;bottom:12px;display:flex;gap:18px;align-items:center;justify-content:center;left:0;right:0}
+.dpc{display:grid;gap:2px;transition:transform .5s}
+.dpc .dc{width:30px;height:30px}
+.dbtn{background:#ffffff22;border-radius:8px;padding:4px 9px;font-size:16px;transition:all .2s}.dbtn.hit{background:#ffc83d;transform:scale(1.2)}
+.dfin{position:absolute;font-size:30px;z-index:5;pointer-events:none;transition:left .7s ease,top .7s ease,transform .2s;filter:drop-shadow(0 4px 3px #0008)}
+.dfin.tap{transform:scale(.8)}
+.dbar{position:absolute;left:20px;right:20px;bottom:16px;height:14px;background:#fff2;border-radius:8px;overflow:hidden}.dbar i{display:block;height:100%;width:10%;background:linear-gradient(90deg,#7be0a4,#ffc83d,#ff7a6e);transition:width 1s}
+.dlist{position:absolute;right:12px;top:14px;display:flex;flex-direction:column;gap:4px;font-weight:900;font-size:14px;background:#fff1;border-radius:10px;padding:6px 8px}
+.dbig{font-size:64px;transition:all .5s}
 /* aeropuerto */
 #cine{position:fixed;inset:0;z-index:150;background:linear-gradient(180deg,#0f2a3a 0%,#2a5a74 52%,#8fb8c8 100%);overflow:hidden}
 #cine .cap{position:absolute;top:7%;left:0;right:0;text-align:center;font-size:23px;font-weight:900;text-shadow:0 3px 8px #0008;padding:0 14px;min-height:60px}
@@ -189,7 +229,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
     <div class="title">🧳 <span id="tTitle"></span><small id="tSub"></small></div>
     <div class="tools">
       <button class="ibtn" id="bHome">🏠</button>
-      <button class="ibtn" id="bLang" style="font-size:13px;font-weight:900">EN</button><button class="ibtn" id="bSnd">🔊</button>
+      <button class="ibtn" id="bLang" style="font-size:13px;font-weight:900">EN</button><button class="ibtn" id="bHelp" style="font-weight:900">❓</button><button class="ibtn" id="bSnd">🔊</button>
     </div>
   </div>
   <div class="dest"><div class="fl" id="dFlag">🇫🇷</div><div class="tx"><b id="dName">Paris</b><span id="dWhy"></span></div><div id="dLvl" style="font-weight:900;font-size:13px;color:var(--gold)">Level 1</div></div>
@@ -204,6 +244,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 </div>
 <button id="rotFab">↻</button>
 <div id="home" class="hidden"></div>
+<div id="help" class="hidden"><div class="hbox"><div class="htitle" id="hTitle"></div><div class="hstage" id="hStage"></div><div class="hcap" id="hCap"></div><div class="hdots" id="hDots"></div><div class="hbtns"><button class="btn" id="hPrev">‹</button><button class="btn go" id="hNext">›</button><button class="btn" id="hClose"></button></div></div></div>
 <div id="modal" class="hidden"><div class="panel" id="panel"></div></div>
 
 <script>
@@ -463,7 +504,7 @@ class Game{
     for(const row of this.grid)for(const c of row)if(c&&c.obj&&ITEMS[c.id].ban)ids.push(c.id);
     return ids;
   }
-  weight(){let w=0;for(const row of this.grid)for(const c of row)if(c&&c.obj)w+=wOf(c.id);return r1(w)}
+  weight(){let w=0;for(const row of this.grid)for(const c of row)if(c&&c.obj)w+=wOf(c.id)*(c.count||1);return r1(w)}
   heavyJunk(){const m={};for(const row of this.grid)for(const c of row)if(c&&c.obj&&!this.need[c.id])m[c.id]=(m[c.id]||0)+wOf(c.id);return Object.keys(m).sort((a,b)=>m[b]-m[a]).slice(0,3)}
   /* comodín: una ficha dorada con la forma del objeto que más te falta; al colocarla cuenta como ese objeto */
   giveWild(prefSlot){
@@ -478,6 +519,23 @@ class Game{
     this.tray[slot]=p;this.wildGiven=(this.wildGiven||0)+1;return true;
   }
   clean(){return this.done()&&this.bansLeft().length===0}
+  /* juntar objetos repetidos: un objeto guardado (✔) se arrastra sobre otro igual y quedan superpuestos en una sola casilla */
+  canMerge(r,c){const x=this.grid[r]&&this.grid[r][c];return !!(x&&x.kept&&x.obj&&this.need[x.id])}
+  mergeTargets(r,c){
+    if(!this.canMerge(r,c))return[];
+    const id=this.grid[r][c].id,out=[];
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++)if((y!==r||x!==c)&&this.canMerge(y,x)&&this.grid[y][x].id===id)out.push([y,x]);
+    return out;
+  }
+  mergeAt(r1,c1,r2,c2){
+    if(this.status!=='play'||(r1===r2&&c1===c2)||!this.canMerge(r1,c1)||!this.canMerge(r2,c2))return null;
+    const a=this.grid[r1][c1],b=this.grid[r2][c2];
+    if(a.id!==b.id)return null;
+    b.count=(b.count||1)+(a.count||1);
+    this.grid[r1][c1]=null;
+    this.ensureFit();this.checkLost();
+    return{id:a.id,count:b.count,from:[r1,c1],to:[r2,c2]};
+  }
   /* limpiar líneas: el cuadrado de un objeto de tu lista se QUEDA; lo demás (y los prohibidos) desaparece */
   /* ---- sucesos: el perro roba un objeto bueno, el niño cuela uno prohibido ---- */
   tick(){
@@ -609,6 +667,25 @@ const ES={
 '<br>Careful: there is luggage already inside.':'<br>Ojo: hay equipaje ya dentro.',
 '<br>When you close it, the suitcase goes through the scale, the scanner and <b>your plane takes off</b> ✈️':'<br>Al cerrar, la maleta pasa por la báscula, el escáner y <b>despega tu avión</b> ✈️',
 'Pack it!':'Hacer la maleta',
+'Drag a piece':'Arrastra una pieza',
+'Drag a piece from the bottom onto the suitcase. Pieces that carry an item from your list are the ones that count.':'Arrastra una pieza de abajo a la maleta. Las piezas que llevan un objeto de tu lista son las que cuentan.',
+'Rotate':'Girar',
+'Tap ↻ to rotate a piece (or tap the piece) before placing it, so it fits the free space.':'Toca ↻ para girar la pieza antes de colocarla y que encaje en el hueco.',
+'Fill a line = zip':'Línea completa = cremallera',
+'Complete a full row or column and it zips shut: the items you needed stay ✔ and everything else disappears, freeing space.':'Completa una fila o columna y se cierra la cremallera: los objetos que necesitabas se quedan con ✔ y el resto desaparece, liberando espacio.',
+'Banned items ⛔':'Objetos prohibidos ⛔',
+'💧 liquids, 🔪 blades and 🔫 weapons are banned at the scanner. Do not zip them! Discard the piece with 🗑 or clear the line.':'💧 líquidos, 🔪 cuchillos y 🔫 armas están prohibidos en el escáner. ¡No los cierres! Descarta la pieza con 🗑 o limpia la línea.',
+'Stack duplicates':'Juntar repetidos',
+'Same item twice? Drag one ✔ onto the other to stack them in a single square and free space.':'¿El mismo objeto dos veces? Arrastra un ✔ sobre el otro para juntarlos en una casilla y ganar espacio.',
+'Golden gift 🎁':'Regalo dorado 🎁',
+'Every 3 zips you get a golden piece that fits anywhere. Use it to rescue a tough spot!':'Cada 3 cremalleras recibes una pieza dorada que cabe en cualquier sitio. ¡Úsala para salir de un apuro!',
+'Watch the weight':'Cuida el peso',
+'Heavier items fill the bar. Keep it under the limit, pack everything on the list, then close the suitcase!':'Los objetos pesados llenan la barra. Mantente bajo el límite, guarda todo lo de la lista y cierra la maleta.',
+'Surprises':'Sorpresas',
+'🐕 A dog may grab a packed item, and 👶 a kid may toss in a banned one. Check your suitcase before closing it!':'🐕 Un perro puede llevarse un objeto guardado y 👶 un niño puede colar uno prohibido. ¡Revisa la maleta antes de cerrarla!',
+'Got it!':'¡Entendido!',
+
+'📦 Stacked ×{0}!':'📦 ¡Juntos ×{0}!','💡 Same item twice? <b>Drag one ✔ onto the other</b> to stack them and free a square.':'💡 ¿El mismo objeto dos veces? <b>Arrastra un ✔ sobre el otro</b> para juntarlos y liberar una casilla.',
 '<b>1 · Pick a piece</b><br>Look at your list 👈 and drag a piece with an item <b>from your list</b> onto the suitcase: the T-shirt 👕!':'<b>1 · Elige una ficha</b><br>Mira tu lista 👈 y arrastra a la maleta una ficha con un objeto <b>de tu lista</b>: ¡la camiseta 👕!',
 'Your list still has items missing 👈':'Aún faltan objetos de tu lista 👈','Closing the suitcase… 🧳':'Cerrando la maleta… 🧳',
 '⚖️ Overweight: remove {0}':'⚖️ Sobrepeso: quita {0}','weight':'peso','🚨 Detected: {0} · clear its line':'🚨 Detectado: {0} · limpia su línea',
@@ -655,6 +732,7 @@ function say(html,ms,cls){
 function idleCoach(){
   const c=$('coach');if(!G)return;
   if(G.stuck())toast(t('No piece fits: discard one with 🗑 or rotate!'),'#ffb0ae');
+  mergeHint();
   if(!tutOn)return;
   c.className='idle';c.innerHTML='<div>'+t('Drag a piece with an item <b>from your list</b> onto the suitcase 👈')+'</div>';
 }
@@ -712,9 +790,10 @@ function buildGrid(){
 function renderGrid(grid=G.grid){
   for(let r=0;r<N;r++)for(let c=0;c<N;c++){
     const cell=$(`c${r}_${c}`),b=cell.firstChild,v=grid[r][c];
-    cell.classList.remove('hl','void');b.classList.remove('pv','zip','pre','ban','kept','keepflash','badx');b.style.removeProperty('--d');
+    cell.classList.remove('hl','void','mt');b.classList.remove('pv','zip','pre','ban','kept','keepflash','badx','stk');b.style.removeProperty('--d');
     if(v&&v.blocked){cell.classList.add('void');b.style.display='none'}
-    else if(v){b.style.display='';b.style.setProperty('--col',v.color);b.textContent=v.emoji||'';if(v.pre)b.classList.add('pre');if(v.kept)b.classList.add('kept');if(v.obj&&ITEMS[v.id]&&ITEMS[v.id].ban)b.classList.add('badx')}
+    else if(v){b.style.display='';b.style.setProperty('--col',v.color);
+      if(v.count>1){b.classList.add('stk');b.innerHTML=`<span class="e2">${v.emoji}</span><span class="e1">${v.emoji}</span><i class="cn">×${v.count}</i>`}else b.textContent=v.emoji||'';if(v.pre)b.classList.add('pre');if(v.kept)b.classList.add('kept');if(v.obj&&ITEMS[v.id]&&ITEMS[v.id].ban)b.classList.add('badx')}
     else{b.style.display='none';b.textContent=''}
   }
 }
@@ -818,6 +897,65 @@ function endDrag(){
   if(!d.moved){G.rotate(d.slot);beep(520,.05,'triangle',.04);rotAnim=d.slot;renderGrid();renderTray();return}
   if(d.pos)doPlace(d.slot,d.pos[0],d.pos[1]);
   else{renderGrid();beep(160,.1,'sawtooth',.04);idleCoach();if(tutOn&&!seen.firstPlaced)tutHand()}
+}
+
+/* ---- juntar objetos repetidos ---- */
+let mdrag=null,mHintT=null;
+function cellAt(x,y){const gr=$('grid').getBoundingClientRect(),cs=gr.width/N;const c=Math.floor((x-gr.left)/cs),r=Math.floor((y-gr.top)/cs);return(r>=0&&r<N&&c>=0&&c<N)?[r,c]:null}
+$('grid').addEventListener('pointerdown',e=>{
+  if(busy||drag||mdrag||!G||G.status!=='play')return;
+  const rc=cellAt(e.clientX,e.clientY);if(!rc)return;
+  const[r,c]=rc,tg=G.mergeTargets(r,c);if(!tg.length)return;
+  e.preventDefault();hideHand();
+  const v=G.grid[r][c],gh=document.createElement('div');gh.className='mghost';
+  gh.innerHTML=v.emoji+(v.count>1?`<span class="cn">×${v.count}</span>`:'');document.body.appendChild(gh);
+  tg.forEach(([y,x])=>$(`c${y}_${x}`).classList.add('mt'));
+  $(`c${r}_${c}`).firstChild.style.opacity='.3';
+  mdrag={r,c,tg,gh,pid:e.pointerId,hover:null};
+  moveM(e);beep(520,.04,'triangle',.04);
+  window.addEventListener('pointermove',moveM,{passive:false});window.addEventListener('pointerup',endM);window.addEventListener('pointercancel',cancelM);
+});
+function moveM(e){
+  if(!mdrag||(e.pointerId!==undefined&&mdrag.pid!==undefined&&e.pointerId!==mdrag.pid))return;
+  if(e.cancelable)e.preventDefault();
+  const cs=setCell(),gx=e.clientX,gy=e.clientY-cs*1.1;
+  mdrag.gh.style.left=gx+'px';mdrag.gh.style.top=gy+'px';
+  const rc=cellAt(gx,gy);
+  mdrag.hover=(rc&&mdrag.tg.some(([y,x])=>y===rc[0]&&x===rc[1]))?rc:null;
+  mdrag.tg.forEach(([y,x])=>$(`c${y}_${x}`).classList.toggle('hl',!!mdrag.hover&&mdrag.hover[0]===y&&mdrag.hover[1]===x));
+}
+function cleanupM(){
+  window.removeEventListener('pointermove',moveM);window.removeEventListener('pointerup',endM);window.removeEventListener('pointercancel',cancelM);
+  if(mdrag)mdrag.gh.remove();
+}
+function cancelM(){cleanupM();mdrag=null;renderGrid()}
+async function endM(){
+  if(!mdrag)return;
+  const m=mdrag,gh=m.gh;cleanupM();
+  if(!m.hover){mdrag=null;renderGrid();beep(160,.1,'sawtooth',.04);return}
+  busy=true;
+  const[tr,tc]=m.hover,tel=$(`c${tr}_${tc}`).getBoundingClientRect();
+  const g2=document.createElement('div');g2.className='mghost';g2.innerHTML=gh.innerHTML;g2.style.left=gh.style.left;g2.style.top=gh.style.top;document.body.appendChild(g2);
+  try{await g2.animate([{left:gh.style.left,top:gh.style.top},{left:(tel.left+tel.width/2)+'px',top:(tel.top+tel.height*.8)+'px'}],{duration:220,easing:'ease-out',fill:'forwards'}).finished}catch(e){}
+  g2.remove();mdrag=null;
+  const info=G.mergeAt(m.r,m.c,tr,tc);
+  renderGrid();renderInfo();
+  if(info){
+    seen.merged=true;try{localStorage.setItem('maleta5_merge','1')}catch(e){}
+    const b=$(`c${tr}_${tc}`).firstChild;try{b.animate([{transform:'scale(1.5)'},{transform:'scale(1)'}],{duration:350,easing:'cubic-bezier(.2,.9,.3,1.4)'})}catch(e){}
+    [660,830].forEach((f,i)=>setTimeout(()=>beep(f,.12,'triangle',.07),i*90));
+    toast(t('📦 Stacked ×{0}!',info.count),'#ffe27a');
+  }
+  busy=false;afterState();
+}
+function mergeHint(){
+  if(tutOn||seen.merged||!G||G.status!=='play')return;
+  try{if(localStorage.getItem('maleta5_merge'))return}catch(e){}
+  let dup=false;for(let r=0;r<N&&!dup;r++)for(let c=0;c<N;c++)if(G.mergeTargets(r,c).length){dup=true;break}
+  if(!dup)return;
+  seen.merged=true;
+  const c=$('coach');c.className='good';c.style.display='';c.innerHTML=t('💡 Same item twice? <b>Drag one ✔ onto the other</b> to stack them and free a square.');
+  clearTimeout(mHintT);mHintT=setTimeout(()=>{if(!tutOn)c.style.display='none'},8000);
 }
 
 /* ---- colocar ---- */
@@ -1097,6 +1235,98 @@ async function cinematic(lv,nx,bans,wi){
 
 
 
+
+/* ---- cómo jugar ---- */
+const HS=[
+ ['Drag a piece','Drag a piece from the bottom onto the suitcase. Pieces that carry an item from your list are the ones that count.',async d=>{
+   d.grid(5,5);d.piece(0,'👕','#7b8cff',[[0,0],[0,1]]);d.list([['👕','0/1']]);
+   await d.wait(500);await d.dragPiece(0,[2,1]);d.setList(0,'1/1');await d.wait(900)}],
+ ['Rotate','Tap ↻ to rotate a piece (or tap the piece) before placing it, so it fits the free space.',async d=>{
+   d.grid(5,5);d.fill([[1,0],[1,1],[1,3],[1,4],[2,0],[2,4],[3,0],[3,4]],'#d9b98a');
+   d.piece(0,'👖','#6a8cff',[[0,0],[1,0],[2,0]]);await d.wait(500);
+   await d.tapBtn();d.rot(0,[[0,0],[0,1],[0,2]]);await d.wait(500);await d.dragPiece(0,[1,1]);await d.wait(800)}],
+ ['Fill a line = zip','Complete a full row or column and it zips shut: the items you needed stay ✔ and everything else disappears, freeing space.',async d=>{
+   d.grid(5,5);d.fill([[3,0],[3,1],[3,3],[3,4]],'#b48cff');d.mark(3,0,'🧴');
+   d.piece(0,'🟪','#b48cff',[[0,0]]);d.list([['🧴','0/1']]);await d.wait(500);
+   await d.dragPiece(0,[3,2]);await d.wait(300);d.zipRow(3,[0]);d.setList(0,'1/1');await d.wait(1300)}],
+ ['Banned items ⛔','💧 liquids, 🔪 blades and 🔫 weapons are banned at the scanner. Do not zip them! Discard the piece with 🗑 or clear the line.',async d=>{
+   d.grid(5,5);d.piece(0,'💧','#ffd24a',[[0,0],[0,1]]);d.bin();await d.wait(500);
+   await d.dragPiece(0,[2,1]);d.cellX([[2,1],[2,2]]);await d.wait(900);d.undoPlace();await d.tapBin();await d.wait(800)}],
+ ['Stack duplicates','Same item twice? Drag one ✔ onto the other to stack them in a single square and free space.',async d=>{
+   d.grid(5,5);d.mark(1,1,'🧴','k');d.mark(3,3,'🧴','k');d.list([['🧴','2/3']]);await d.wait(700);
+   await d.dragCell([1,1],[3,3]);d.stack(3,3,2);d.cellOut(1,1);await d.wait(1300)}],
+ ['Golden gift 🎁','Every 3 zips you get a golden piece that fits anywhere. Use it to rescue a tough spot!',async d=>{
+   d.grid(5,5);d.fill([[2,0],[2,1],[2,3],[2,4]],'#d9b98a');d.piece(0,'🎁','#ffc83d',[[0,0]]);
+   await d.wait(500);await d.dragPiece(0,[2,2]);await d.wait(300);d.zipRow(2,[]);await d.wait(1200)}],
+ ['Watch the weight','Heavier items fill the bar. Keep it under the limit, pack everything on the list, then close the suitcase!',async d=>{
+   d.grid(3,3);d.bar();await d.wait(400);d.setBar(35);await d.wait(900);d.setBar(70);await d.wait(900);d.setBar(92);await d.wait(1300)}],
+ ['Surprises','🐕 A dog may grab a packed item, and 👶 a kid may toss in a banned one. Check your suitcase before closing it!',async d=>{
+   d.grid(5,5);d.mark(2,2,'👟','k');await d.wait(600);d.dogSteal(2,2);await d.wait(1600)}]
+];
+let hi=0,hTok=0;
+function hsleep(ms){return new Promise(r=>setTimeout(r,ms))}
+function mkDemo(stage,tok){
+  const D={tok,stage,cells:{},R:0,C:0,pcs:[],fin:null,
+   alive(){return hTok===tok&&!$('help').classList.contains('hidden')},
+   async wait(ms){await hsleep(ms);if(!D.alive())throw 0},
+   grid(R,C){D.R=R;D.C=C;const g=document.createElement('div');g.className='dg';g.style.gridTemplateColumns=`repeat(${C},30px)`;
+     for(let r=0;r<R;r++)for(let c=0;c<C;c++){const e=document.createElement('div');e.className='dc';g.appendChild(e);D.cells[r+'_'+c]=e}
+     stage.appendChild(g);D.g=g;
+     const f=document.createElement('div');f.className='dfin';f.textContent='👆';f.style.left='60%';f.style.top='270px';stage.appendChild(f);D.fin=f},
+   fill(a,col){a.forEach(([r,c])=>{const e=D.cells[r+'_'+c];e.classList.add('p');e.style.setProperty('--c',col)})},
+   mark(r,c,em,k){const e=D.cells[r+'_'+c];e.classList.add('p');e.style.setProperty('--c','#b48cff');e.textContent=em;if(k)e.classList.add('k')},
+   list(a){const l=document.createElement('div');l.className='dlist';l.innerHTML=a.map(x=>`<div>${x[0]} <span>${x[1]}</span></div>`).join('');stage.appendChild(l);D.l=l},
+   setList(i,v){D.l.children[i].lastElementChild.textContent=v;D.l.children[i].animate([{transform:'scale(1.3)'},{transform:'scale(1)'}],{duration:400})},
+   piece(i,em,col,cells){const tr=D.tray||(D.tray=Object.assign(document.createElement('div'),{className:'dtray'}));if(!tr.parentNode)stage.appendChild(tr);
+     const p=document.createElement('div');p.className='dpc';D.fillPiece(p,em,col,cells);tr.appendChild(p);D.pcs[i]={p,em,col,cells}},
+   fillPiece(p,em,col,cells){p.innerHTML='';const R=Math.max(...cells.map(x=>x[0]))+1,C=Math.max(...cells.map(x=>x[1]))+1;p.style.gridTemplateColumns=`repeat(${C},30px)`;
+     for(let r=0;r<R;r++)for(let c=0;c<C;c++){const e=document.createElement('div');e.className='dc';if(cells.some(x=>x[0]===r&&x[1]===c)){e.classList.add('p');e.style.setProperty('--c',col);if(r===cells[0][0]&&c===cells[0][1])e.textContent=em}p.appendChild(e)}},
+   rot(i,cells){D.pcs[i].cells=cells;D.fillPiece(D.pcs[i].p,D.pcs[i].em,D.pcs[i].col,cells);D.pcs[i].p.animate([{transform:'rotate(-90deg)'},{transform:'none'}],{duration:350})},
+   pos(el){const a=el.getBoundingClientRect(),b=stage.getBoundingClientRect();return[a.left-b.left+a.width/2-14,a.top-b.top+a.height/2-10]},
+   async moveFin(x,y,ms=700){D.fin.style.transitionDuration=ms+'ms';D.fin.style.left=x+'px';D.fin.style.top=y+'px';await D.wait(ms+60)},
+   async dragPiece(i,[r,c]){const P=D.pcs[i],[x,y]=D.pos(P.p);await D.moveFin(x,y,500);D.fin.classList.add('tap');await D.wait(150);
+     const [tx,ty]=D.pos(D.cells[r+'_'+c]);const ox=tx-x,oy=ty-y;
+     D.fin.style.transitionDuration='800ms';D.fin.style.left=tx+'px';D.fin.style.top=ty+'px';
+     P.p.style.transition='transform .8s';P.p.style.transform=`translate(${ox}px,${oy}px)`;await D.wait(850);
+     P.cells.forEach(([dr,dc],k)=>{const e=D.cells[(r+dr)+'_'+(c+dc)];if(!e)return;e.classList.add('p');e.style.setProperty('--c',P.col);if(dr===P.cells[0][0]&&dc===P.cells[0][1])e.textContent=P.em});
+     P.p.style.visibility='hidden';P.placed=[r,c];D.fin.classList.remove('tap');await D.moveFin(tx+30,ty+60,400)},
+   undoPlace(){const P=D.pcs[0];if(!P.placed)return;const[r,c]=P.placed;P.cells.forEach(([dr,dc])=>{const e=D.cells[(r+dr)+'_'+(c+dc)];e.className='dc';e.textContent='';e.style.removeProperty('--c')});P.p.style.visibility='';P.p.style.transform='none'},
+   async tapBtn(){const[x,y]=D.pos(D.pcs[0].p);await D.moveFin(x+45,y+30,500);D.fin.classList.add('tap');await D.wait(200);D.fin.classList.remove('tap')},
+   bin(){const b=document.createElement('div');b.className='dbtn';b.textContent='🗑';D.tray.appendChild(b);D.b=b},
+   async tapBin(){const[x,y]=D.pos(D.b);await D.moveFin(x,y,600);D.fin.classList.add('tap');D.b.classList.add('hit');await D.wait(300);D.pcs[0].p.style.opacity=0;D.fin.classList.remove('tap');D.b.classList.remove('hit')},
+   cellX(a){a.forEach(([r,c])=>D.cells[r+'_'+c].classList.add('x'))},
+   zipRow(r,keep){for(let c=0;c<D.C;c++){const e=D.cells[r+'_'+c];if(keep.includes(c)){e.classList.add('k');e.style.setProperty('--c','#2fbf71')}else e.classList.add('out')}},
+   async dragCell([r,c],[r2,c2]){const[x,y]=D.pos(D.cells[r+'_'+c]);await D.moveFin(x,y,500);D.fin.classList.add('tap');await D.wait(150);
+     const[tx,ty]=D.pos(D.cells[r2+'_'+c2]);const e=D.cells[r+'_'+c];e.style.zIndex=4;e.style.transition='transform .8s';e.style.transform=`translate(${tx-x}px,${ty-y}px)`;
+     D.fin.style.transitionDuration='800ms';D.fin.style.left=tx+'px';D.fin.style.top=ty+'px';await D.wait(850);D.fin.classList.remove('tap')},
+   stack(r,c,n){const e=D.cells[r+'_'+c];e.classList.add('stk');const i=document.createElement('i');i.className='cn';i.textContent='×'+n;e.appendChild(i);e.animate([{transform:'scale(1.4)'},{transform:'none'}],{duration:350})},
+   cellOut(r,c){const e=D.cells[r+'_'+c];e.style.transform='scale(.2)';e.style.opacity=0},
+   bar(){const b=document.createElement('div');b.className='dbar';b.innerHTML='<i></i>';stage.appendChild(b);D.br=b.firstChild;D.g.style.opacity=.0;
+     const big=document.createElement('div');big.className='dbig';big.style.cssText='position:absolute;left:0;right:0;top:60px;text-align:center';big.textContent='🧳';stage.appendChild(big);D.big=big},
+   setBar(p){D.br.style.width=p+'%';D.big.textContent=p>85?'🧳✅':'🧳';D.big.style.transform=`scale(${1+p/400})`},
+   async dogSteal(r,c){const e=D.cells[r+'_'+c];const d=document.createElement('div');d.className='dfin';d.style.fontSize='40px';d.textContent='🐕';d.style.left='-40px';const[tx,ty]=D.pos(e);d.style.top=ty+'px';stage.appendChild(d);
+     await D.wait(50);d.style.transitionDuration='900ms';d.style.left=tx+'px';await D.wait(950);e.className='dc';e.textContent='';d.textContent='🐕👟';d.style.transitionDuration='900ms';d.style.left='340px';await D.wait(950)}
+  };
+  return D;
+}
+async function showSlide(i){
+  hi=(i+HS.length)%HS.length;const tok=++hTok,h=HS[hi];
+  $('hTitle').textContent=t(h[0]);$('hCap').textContent=t(h[1]);
+  $('hDots').innerHTML=HS.map((_,k)=>`<i class="${k===hi?'on':''}"></i>`).join('');
+  const st=$('hStage');
+  while(true){
+    st.innerHTML='';const D=mkDemo(st,tok);
+    try{await h[2](D);await D.wait(900)}catch(e){return}
+    if(!D.alive())return;
+  }
+}
+let hAuto=null;
+function openHelp(){hi=0;$('help').classList.remove('hidden');$('hClose').textContent=t('Got it!');showSlide(0);clearInterval(hAuto);hAuto=setInterval(()=>{if($('help').classList.contains('hidden'))clearInterval(hAuto);else showSlide(hi+1)},13000)}
+function closeHelp(){$('help').classList.add('hidden');hTok++;clearInterval(hAuto);try{localStorage.setItem('maleta5_help','1')}catch(e){}}
+$('bHelp').onclick=()=>{if(!busy)openHelp()};
+$('hClose').onclick=closeHelp;
+$('hNext').onclick=()=>{clearInterval(hAuto);showSlide(hi+1)};
+$('hPrev').onclick=()=>{clearInterval(hAuto);showSlide(hi-1)};
 /* ---- botones ---- */
 $('bHome').onclick=()=>{if(!busy)showHome()};
 $('bClose').onclick=closeSuitcase;
@@ -1105,7 +1335,7 @@ $('bRestart').onclick=()=>{if(busy)return;tutOn=false;startLevel(lvIdx,true)};
 $('bLang').onclick=()=>{lang=lang==='en'?'es':'en';try{localStorage.setItem('maleta_lang',lang)}catch(e){}applyLang()};
 $('bSnd').onclick=()=>{muted=!muted;$('bSnd').textContent=muted?'🔇':'🔊'};
 window.addEventListener('resize',()=>{if(G){setCell();renderTray()}});
-document.addEventListener('touchmove',e=>{if(drag)e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{if(drag||mdrag)e.preventDefault()},{passive:false});
 applyLang();showHome();
 </script>
 </body>
