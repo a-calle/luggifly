@@ -210,7 +210,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .dtray .dbtn{align-self:center}
 .dpc .dc:not(.p){background:transparent;box-shadow:none}
 body.inhelp #cine{z-index:400}
-.dclose{position:absolute;left:50%;top:192px;transform:translateX(-50%);width:176px;margin:0!important;font-size:14px!important;padding:9px!important}
+.dclose{position:absolute;left:calc(50% - 88px);top:192px;width:176px;margin:0!important;font-size:14px!important;padding:9px!important}
 /* aeropuerto */
 #cine{position:fixed;inset:0;z-index:150;background:linear-gradient(180deg,#0f2a3a 0%,#2a5a74 52%,#8fb8c8 100%);overflow:hidden}
 #cine .cap{position:absolute;top:7%;left:0;right:0;text-align:center;font-size:23px;font-weight:900;text-shadow:0 3px 8px #0008;padding:0 14px;min-height:60px}
@@ -1246,7 +1246,7 @@ function renderHome(){
 function showHome(){hideHand&&hideHand();closeModal();homePage=Math.floor(Math.min(prog.done,LEVELS.length-1)/PAGE);$('home').classList.remove('hidden');renderHome();kickHome();$('home').scrollTop=0}
 
 /* ---- cinematica del aeropuerto ---- */
-async function cinematic(lv,nx,bans,wi){
+async function cinematic(lv,nx,bans,wi,sp=1){
   const bad=bans&&bans.length;
   const el=document.createElement('div');el.id='cine';
   const items=lv.items.map(([id])=>ITEMS[id].e).join('');
@@ -1259,8 +1259,8 @@ async function cinematic(lv,nx,bans,wi){
   document.body.appendChild(el);
   let skipped=false;$('skip').onclick=()=>{skipped=true};
   const W=el.clientWidth,bag=$('bag'),cap=$('cap'),sc=$('sc'),pl=$('pl'),scr=$('scr');
-  const wait=async ms=>{const t0=performance.now();while(!skipped&&performance.now()-t0<ms)await sleep(40)};
-  const anim=(e,kf,ms)=>{const a=e.animate(kf,{duration:ms,fill:'forwards',easing:'ease-in-out'});if(skipped)a.finish();return a.finished.catch(()=>{})};
+  const wait=async ms=>{const t0=performance.now();while(!skipped&&performance.now()-t0<ms/sp)await sleep(40)};
+  const anim=(e,kf,ms)=>{const a=e.animate(kf,{duration:ms/sp,fill:'forwards',easing:'ease-in-out'});if(skipped)a.finish();return a.finished.catch(()=>{})};
   const bx=x=>`translateX(${x}px)`;
   const mid=W/2-35;
   cap.textContent='🧳 '+t('Closing the suitcase…');
@@ -1275,7 +1275,7 @@ async function cinematic(lv,nx,bans,wi){
   cap.textContent=t('Scale ⚖️');
   scr.innerHTML=`<div>${t('■ SCALE ■')}</div><div class="it" style="font-size:30px;letter-spacing:0;filter:none" id="wNum">0.0 kg</div><div id="scrRes">${t('limit {0} kg',wi?wi.limit.toFixed(1):'?')}</div>`;
   scr.classList.add('on');
-  const t0=performance.now(),tot=1300,wv=wi?wi.w:0;
+  const t0=performance.now(),tot=1300/sp,wv=wi?wi.w:0;
   while(!skipped&&performance.now()-t0<tot){const k=Math.min(1,(performance.now()-t0)/tot);$('wNum').textContent=(wv*k).toFixed(1)+' kg';beep(300+k*500,.03,'square',.02);await sleep(70)}
   $('wNum').textContent=wv.toFixed(1)+' kg';
   if(over){
@@ -1376,7 +1376,7 @@ function mkDemo(stage,tok){
   const D={stage,tok,cells:{},data:{},R:0,C:0,need:{},got:{},limit:6,pcs:[],zips:0,disc:0,ids:[]};
   const mk=(cls,txt)=>{const e=document.createElement('div');e.className=cls;if(txt!==undefined)e.textContent=txt;return e};
   D.alive=()=>hTok===tok&&!$('help').classList.contains('hidden');
-  D.wait=async ms=>{await hsleep(ms);if(!D.alive())throw 0};
+  const F=1.7;D.wait=async ms=>{await hsleep(ms*F);if(!D.alive())throw 0};
   D.grid=(R,C)=>{D.R=R;D.C=C;const g=mk('dg');g.style.gridTemplateColumns=`repeat(${C},30px)`;
     for(let r=0;r<R;r++)for(let c=0;c<C;c++){const e=mk('dc');g.appendChild(e);D.cells[r+'_'+c]=e}
     stage.appendChild(g);D.g=g;const f=mk('dfin','👆');f.style.left='60%';f.style.top='270px';stage.appendChild(f);D.fin=f;
@@ -1401,12 +1401,12 @@ function mkDemo(stage,tok){
   D.piece=(em,id,col,cells,o={})=>{const p=mk('dpc');D.fillPiece(p,em,col,cells);const tr=D.tray();tr.appendChild(p);if(D.discBtn)tr.appendChild(D.discBtn);D.pcs.push({p,em,id,col,cells,wild:!!o.wild});p.animate([{transform:'scale(.3)',opacity:0},{transform:'none',opacity:1}],{duration:350})};
   D.tools=o=>{const tr=D.tray();if(o.rot){D.rotBtn=mk('dbtn','↻');tr.insertBefore(D.rotBtn,tr.firstChild)}if(o.disc!==undefined){D.disc=o.disc;D.discBtn=mk('dbtn','🗑 '+D.disc);tr.appendChild(D.discBtn)}};
   D.pos=el=>{const a=el.getBoundingClientRect(),b=stage.getBoundingClientRect();return[a.left-b.left+a.width/2-14,a.top-b.top+a.height/2-10]};
-  D.moveFin=async(x,y,ms=700)=>{D.fin.style.transitionDuration=ms+'ms';D.fin.style.left=x+'px';D.fin.style.top=y+'px';await D.wait(ms+60)};
+  D.moveFin=async(x,y,ms=700)=>{ms*=F;D.fin.style.transitionDuration=ms+'ms';D.fin.style.left=x+'px';D.fin.style.top=y+'px';await hsleep(ms+60);if(!D.alive())throw 0};
   D.tapEl=async el=>{const[x,y]=D.pos(el);await D.moveFin(x,y,550);D.fin.classList.add('tap');el.classList.add('hit');await D.wait(280);D.fin.classList.remove('tap');el.classList.remove('hit')};
   D.drag=async(el,tgt)=>{const a=el.getBoundingClientRect(),b=tgt.getBoundingClientRect(),s=stage.getBoundingClientRect();
     const cx=a.left-s.left+a.width/2-14,cy=a.top-s.top+a.height/2-10;await D.moveFin(cx,cy,500);D.fin.classList.add('tap');await D.wait(150);
-    const dx=b.left-a.left,dy=b.top-a.top;el.style.zIndex=6;el.style.transition='transform .8s';el.style.transform=`translate(${dx}px,${dy}px)`;
-    D.fin.style.transitionDuration='800ms';D.fin.style.left=(cx+dx)+'px';D.fin.style.top=(cy+dy)+'px';await D.wait(850);D.fin.classList.remove('tap')};
+    const dx=b.left-a.left,dy=b.top-a.top;el.style.zIndex=6;el.style.transition=`transform ${.8*F}s`;el.style.transform=`translate(${dx}px,${dy}px)`;
+    D.fin.style.transitionDuration=(800*F)+'ms';D.fin.style.left=(cx+dx)+'px';D.fin.style.top=(cy+dy)+'px';await hsleep(850*F);if(!D.alive())throw 0;D.fin.classList.remove('tap')};
   D.mostNeeded=()=>D.ids.slice().sort((a,b)=>(D.need[b]-(D.got[b]||0))-(D.need[a]-(D.got[a]||0)))[0];
   D.msg=(txt,col)=>{const m=D.msgEl;m.textContent=txt;m.style.color=col||'#fff';m.animate([{transform:'scale(1.25)',opacity:0},{transform:'none',opacity:1}],{duration:300})};
   D.place=async(i,[r,c])=>{const P=D.pcs[i];
@@ -1440,7 +1440,7 @@ function mkDemo(stage,tok){
     const wi={w:D.weight(),limit:D.limit},over=wi.w>wi.limit+1e-9;
     document.body.classList.add('inhelp');
     const wd=setInterval(()=>{if(!D.alive()){const k=document.getElementById('skip');if(k)k.click()}},150);
-    let ok=false;try{ok=await cinematic(lv,{flag:'🇫🇷',dest:'París',en:'Paris'},bans,wi)}finally{clearInterval(wd);document.body.classList.remove('inhelp');const c=document.getElementById('cine');if(c)c.remove()}
+    let ok=false;try{ok=await cinematic(lv,{flag:'🇫🇷',dest:'París',en:'Paris'},bans,wi,2.4)}finally{clearInterval(wd);document.body.classList.remove('inhelp');const c=document.getElementById('cine');if(c)c.remove()}
     if(!D.alive())throw 0;
     return ok?'ok':over?'weight':'ban'};
   D.merge=async(a,b)=>{const ea=D.cells[a.join('_')],tb=D.cells[b.join('_')];ea.style.zIndex=6;await D.drag(ea,tb);
