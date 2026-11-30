@@ -646,9 +646,15 @@ class Game{
 </script>
 <script>
 /* ================= INTERFAZ ================= */
+/* storage seguro: si el navegador/iframe bloquea localStorage usamos memoria */
+(function(){let ok=true;try{localStorage.setItem('__t','1');localStorage.removeItem('__t')}catch(e){ok=false}
+if(!ok){const mem={};const fake={getItem:k=>(k in mem?mem[k]:null),setItem:(k,v)=>{mem[k]=String(v)},removeItem:k=>{delete mem[k]}};
+try{Object.defineProperty(window,'localStorage',{value:fake,configurable:true})}catch(e){}window.__memLS=mem}})();
+function lsKeys(){try{return window.__memLS?Object.keys(window.__memLS):Object.keys(localStorage)}catch(e){return[]}}
+function detectLang(){try{const L=[].concat(navigator.languages||[],navigator.language||[],navigator.userLanguage||[],(Intl.DateTimeFormat().resolvedOptions().locale)||[]).map(x=>String(x).toLowerCase());return L.some(x=>x.startsWith('es'))?'es':'en'}catch(e){return'en'}}
 const $=id=>document.getElementById(id);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-let lang='en';try{const nl=String((navigator.languages&&navigator.languages[0])||navigator.language||'en').toLowerCase();lang=localStorage.getItem('maleta_lang')||(nl.startsWith('es')?'es':'en')}catch(e){}
+let lang=detectLang();try{lang=localStorage.getItem('maleta_lang')||lang}catch(e){}
 const ES={
 'PACK · SCAN · FLY':'EMPAQUETA · ESCANEA · VUELA','Pick your next destination ✈️':'Elige tu próximo destino ✈️','{0} / {1} destinations':'{0} / {1} destinos','Home':'Inicio','World {0}':'Mundo {0}','🐕 A dog ran off with: {0}':'🐕 Un perro se ha llevado: {0}','🧒 A kid snuck this into your suitcase: {0}':'🧒 Un niño ha colado esto en tu maleta: {0}','🎉 You visited every destination!':'🎉 ¡Has visitado todos los destinos!','More destinations coming soon ✈️':'Muy pronto, más destinos ✈️','Level {0} locked':'Nivel {0} bloqueado','Finish the previous suitcase first':'Termina antes la maleta anterior',
 'Close suitcase':'Cerrar maleta','YOUR PIECES':'TUS FICHAS','Restart this level':'Reiniciar este nivel',
@@ -671,6 +677,16 @@ const ES={
 '<br>Careful: there is luggage already inside.':'<br>Ojo: hay equipaje ya dentro.',
 '<br>When you close it, the suitcase goes through the scale, the scanner and <b>your plane takes off</b> ✈️':'<br>Al cerrar, la maleta pasa por la báscula, el escáner y <b>despega tu avión</b> ✈️',
 'Pack it!':'Hacer la maleta',
+'Pieces that carry an item <b>from your list</b> (left) are the ones that count.':'Las piezas que llevan un objeto <b>de tu lista</b> (izquierda) son las que cuentan.',
+'Tap a piece to <b>rotate</b> it before placing it.':'Toca una pieza para <b>girarla</b> antes de colocarla.',
+'Complete a row or column to <b>zip</b> it: your list items stay ✔.':'Completa una fila o columna para <b>cerrar la cremallera</b>: los objetos de tu lista se quedan con ✔.',
+'💧🔪🔫 are banned: clear their line <b>before closing</b> the suitcase.':'💧🔪🔫 están prohibidos: límpialos con su línea <b>antes de cerrar</b> la maleta.',
+'Sometimes you must place bad pieces to complete a line: <b>junk vanishes, ✔ items stay</b>.':'A veces tienes que colocar piezas malas para completar una línea: <b>lo malo desaparece y los ✔ se quedan</b>.',
+'🗑 discards are limited: save them for pieces that really block you.':'Los descartes 🗑 son limitados: guárdalos para piezas que de verdad te bloqueen.',
+'Watch the <b>weight bar</b>: heavy extras can make you overweight.':'Vigila la <b>barra de peso</b>: los extras pesados pueden darte sobrepeso.',
+'A golden 🎁 piece every 3 zips fits anywhere: keep it for tough spots.':'Cada 3 cremalleras recibes una pieza dorada 🎁 que cabe en cualquier sitio: guárdala para apuros.',
+'Tap ❓ any time to see the animated guide.':'Toca ❓ cuando quieras para ver la guía animada.',
+
 'Remove the heavy extras':'Quita lo pesado extra','OVERWEIGHT':'SOBREPESO',
 'Limited discards':'Descartes limitados',
 'You only have a few discards per level (the 🗑 number), and some pieces, like golden ones, can never be discarded. Sometimes you MUST place the piece.':'Solo tienes unos pocos descartes por nivel (el número de la 🗑) y hay piezas, como las doradas, que nunca se pueden descartar. A veces TIENES que colocar la pieza.',
@@ -740,10 +756,18 @@ function say(html,ms,cls){
   clearTimeout(sayT);const c=$('coach');c.className=cls||'';c.innerHTML='<div>'+html+'</div>';
   if(ms)sayT=setTimeout(idleCoach,ms);
 }
+const TIPS=['Pieces that carry an item <b>from your list</b> (left) are the ones that count.','Tap a piece to <b>rotate</b> it before placing it.','Complete a row or column to <b>zip</b> it: your list items stay ✔.','💧🔪🔫 are banned: clear their line <b>before closing</b> the suitcase.','Sometimes you must place bad pieces to complete a line: <b>junk vanishes, ✔ items stay</b>.','🗑 discards are limited: save them for pieces that really block you.','Watch the <b>weight bar</b>: heavy extras can make you overweight.','A golden 🎁 piece every 3 zips fits anywhere: keep it for tough spots.','Tap ❓ any time to see the animated guide.'];
+let tipI=0,tipT=null,lastTipMove=-9;
+function tipHint(){
+  if(tutOn||!G||G.status!=='play'||lvIdx>=10)return;
+  const m=G.moves||0;if(m<2||m-lastTipMove<3)return;
+  lastTipMove=m;const c=$('coach');c.className='good';c.style.display='';c.innerHTML='💡 '+t(TIPS[tipI%TIPS.length]);tipI++;
+  clearTimeout(tipT);tipT=setTimeout(()=>{if(!tutOn)c.style.display='none'},7000);
+}
 function idleCoach(){
   const c=$('coach');if(!G)return;
   if(G.stuck())toast(t('No piece fits: discard one with 🗑 or rotate!'),'#ffb0ae');
-  mergeHint();
+  if(!mergeHint2())tipHint();
   if(!tutOn)return;
   c.className='idle';c.innerHTML='<div>'+t('Drag a piece with an item <b>from your list</b> onto the suitcase 👈')+'</div>';
 }
@@ -984,6 +1008,7 @@ function doMerge(r,c,tr,tc){
   }
   busy=false;afterState();
 }
+function mergeHint2(){const before=seen.merged;mergeHint();return !before&&!!seen.merged}
 function mergeHint(){
   if(tutOn||seen.merged||!G||G.status!=='play')return;
   try{if(localStorage.getItem('maleta5_merge'))return}catch(e){}
@@ -1100,7 +1125,7 @@ function showLevelIntro(lv,i){
     $('goBtn').onclick=()=>{closeModal();res()};
   });
 }
-function startLevel(i,skipIntro){
+function startLevel(i,skipIntro){lastTipMove=-9;
   lvIdx=Math.max(0,i);hideHand();busy=false;
   try{localStorage.setItem('maleta5_lv',String(lvIdx))}catch(e){}
   const lv=getLevel(lvIdx);
@@ -1183,7 +1208,8 @@ function renderHome(){
   h+='</div>';
   $('home').innerHTML=h;
   $('hLang').onclick=()=>{lang=lang==='en'?'es':'en';try{localStorage.setItem('maleta_lang',lang)}catch(e){}applyLang()};
-  $('hNew').onclick=()=>{if(!confirm('TEST: reset everything and start as a new player?'))return;try{Object.keys(localStorage).filter(k=>/^maleta|^luggifly/i.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()};
+  $('hNew').onclick=()=>{const bt=$('hNew');if(!bt.dataset.arm){bt.dataset.arm='1';bt.textContent='🧪 ?';bt.style.width='auto';bt.style.padding='0 8px';setTimeout(()=>{delete bt.dataset.arm;bt.textContent='🧪';bt.style.padding=''},2500);return}
+    try{lsKeys().filter(k=>/^maleta|^luggifly/i.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()};
   $('hHelp').onclick=openHelp;
   $('hSnd').onclick=()=>{muted=!muted;$('bSnd').textContent=muted?'🔇':'🔊';renderHome()};
   $('hPrev').onclick=()=>{homePage--;renderHome();$('home').scrollTop=0};
@@ -1403,7 +1429,7 @@ $('bSnd').onclick=()=>{muted=!muted;$('bSnd').textContent=muted?'🔇':'🔊'};
 window.addEventListener('resize',()=>{if(G){setCell();renderTray()}});
 document.addEventListener('touchmove',e=>{if(drag||mdrag)e.preventDefault()},{passive:false});
 applyLang();showHome();
-try{if(!localStorage.getItem('maleta5_help')&&prog.done===0)setTimeout(openHelp,500)}catch(e){}
+{let hs=null;try{hs=localStorage.getItem('maleta5_help')}catch(e){}if(!hs&&prog.done===0)setTimeout(openHelp,500)}
 </script>
 </body>
 </html>
