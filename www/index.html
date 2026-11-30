@@ -648,7 +648,7 @@ class Game{
 /* ================= INTERFAZ ================= */
 const $=id=>document.getElementById(id);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-let lang='en';try{lang=localStorage.getItem('maleta_lang')||'en'}catch(e){}
+let lang='en';try{const nl=String((navigator.languages&&navigator.languages[0])||navigator.language||'en').toLowerCase();lang=localStorage.getItem('maleta_lang')||(nl.startsWith('es')?'es':'en')}catch(e){}
 const ES={
 'PACK · SCAN · FLY':'EMPAQUETA · ESCANEA · VUELA','Pick your next destination ✈️':'Elige tu próximo destino ✈️','{0} / {1} destinations':'{0} / {1} destinos','Home':'Inicio','World {0}':'Mundo {0}','🐕 A dog ran off with: {0}':'🐕 Un perro se ha llevado: {0}','🧒 A kid snuck this into your suitcase: {0}':'🧒 Un niño ha colado esto en tu maleta: {0}','🎉 You visited every destination!':'🎉 ¡Has visitado todos los destinos!','More destinations coming soon ✈️':'Muy pronto, más destinos ✈️','Level {0} locked':'Nivel {0} bloqueado','Finish the previous suitcase first':'Termina antes la maleta anterior',
 'Close suitcase':'Cerrar maleta','YOUR PIECES':'TUS FICHAS','Restart this level':'Reiniciar este nivel',
@@ -687,7 +687,7 @@ const ES={
 'Banned items ⛔':'Objetos prohibidos ⛔',
 '💧 liquids, 🔪 blades and 🔫 weapons are banned: they must be GONE before you close the suitcase. Clear them by zipping their line, or discard the piece with 🗑.':'💧 líquidos, 🔪 cuchillos y 🔫 armas están prohibidos: tienen que haber DESAPARECIDO antes de cerrar la maleta. Límpialos cerrando su línea con la cremallera o descarta la pieza con 🗑.',
 'Stack duplicates':'Juntar repetidos',
-'Same item twice or more? Drag one ✔ onto another to stack them (×2, ×3…) in a single square and free space.':'¿El mismo objeto dos o más veces? Arrastra un ✔ sobre otro para apilarlos (×2, ×3…) en una casilla y ganar espacio.',
+'Once a line is zipped, your list items stay ✔. If you end up with the same item twice or more, drag one ✔ onto another to stack them (×2, ×3…) and free space. Only ✔ items can be stacked.':'Al cerrar una línea, los objetos de tu lista se quedan con ✔. Si acabas con el mismo objeto dos o más veces, arrastra un ✔ sobre otro para apilarlos (×2, ×3…) y ganar espacio. Solo se pueden apilar los que tienen ✔.','Only ✔ items (from a completed line) can be stacked':'Solo se pueden apilar objetos con ✔ (de una línea completada)',
 'Golden gift 🎁':'Regalo dorado 🎁',
 'Every 3 zips you get a golden piece that fits anywhere. Use it to rescue a tough spot!':'Cada 3 cremalleras recibes una pieza dorada que cabe en cualquier sitio. ¡Úsala para salir de un apuro!',
 'Watch the weight':'Cuida el peso',
@@ -931,7 +931,13 @@ $('grid').addEventListener('pointerdown',e=>{
     if(G.mergeTargets(ms[0],ms[1]).some(([y,x])=>y===r&&x===c)){msel=null;e.preventDefault();doMerge(ms[0],ms[1],r,c);return}
     msel=null;renderGrid();
   }
-  const tg=G.mergeTargets(r,c);if(!tg.length)return;
+  const tg=G.mergeTargets(r,c);
+  if(!tg.length){
+    const x=G.grid[r][c];
+    if(x&&x.obj&&!x.kept&&G.need[x.id]){let dup=false;for(let y=0;y<N;y++)for(let z=0;z<N;z++){const o=G.grid[y][z];if(o&&(y!==r||z!==c)&&o.obj&&o.id===x.id&&G.need[x.id])dup=true}
+      if(dup)toast(t('Only ✔ items (from a completed line) can be stacked'),'#ffb0ae')}
+    return;
+  }
   e.preventDefault();hideHand();
   const v=G.grid[r][c],gh=document.createElement('div');gh.className='mghost';
   gh.innerHTML=v.emoji+(v.count>1?`<span class="cn">×${v.count}</span>`:'');document.body.appendChild(gh);
@@ -1167,7 +1173,7 @@ const PAGE=12;let homePage=0;
 function kickHome(){const h=$('home');[0,150,600].forEach(ms=>setTimeout(()=>{h.style.overflowY='hidden';void h.offsetHeight;h.style.overflowY='auto'},ms))}
 function renderHome(){
   const n=LEVELS.length,pages=Math.ceil(n/PAGE);homePage=Math.max(0,Math.min(pages-1,homePage));
-  let h=`<div class="hh"><div class="hl">🧳 LUGGIFLY</div><div class="tools"><button class="ibtn" id="hLang" style="font-size:13px;font-weight:900">${lang==='en'?'EN':'ES'}</button><button class="ibtn" id="hHelp" style="font-weight:900">❓</button><button class="ibtn" id="hSnd">${muted?'🔇':'🔊'}</button></div></div>
+  let h=`<div class="hh"><div class="hl">🧳 LUGGIFLY</div><div class="tools"><button class="ibtn" id="hLang" style="font-size:13px;font-weight:900">${lang==='en'?'EN':'ES'}</button><button class="ibtn" id="hNew" title="TEST: new player">🧪</button><button class="ibtn" id="hHelp" style="font-weight:900">❓</button><button class="ibtn" id="hSnd">${muted?'🔇':'🔊'}</button></div></div>
   <div class="hs"><span>${prog.done>=n?t('🎉 You visited every destination!'):t('Pick your next destination ✈️')}</span><span>${t('{0} / {1} destinations',Math.min(prog.done,n),n)}</span></div>
   <div class="hnav"><button class="ibtn" id="hPrev" ${homePage<=0?'disabled':''}>◀</button><b>${t('World {0}',homePage+1)} <small>· ${homePage+1}/${pages}</small></b><button class="ibtn" id="hNext" ${homePage>=pages-1?'disabled':''}>▶</button></div><div id="hgrid">`;
   for(let i=homePage*PAGE;i<Math.min(n,(homePage+1)*PAGE);i++){
@@ -1177,6 +1183,7 @@ function renderHome(){
   h+='</div>';
   $('home').innerHTML=h;
   $('hLang').onclick=()=>{lang=lang==='en'?'es':'en';try{localStorage.setItem('maleta_lang',lang)}catch(e){}applyLang()};
+  $('hNew').onclick=()=>{if(!confirm('TEST: reset everything and start as a new player?'))return;try{Object.keys(localStorage).filter(k=>/^maleta|^luggifly/i.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()};
   $('hHelp').onclick=openHelp;
   $('hSnd').onclick=()=>{muted=!muted;$('bSnd').textContent=muted?'🔇':'🔊';renderHome()};
   $('hPrev').onclick=()=>{homePage--;renderHome();$('home').scrollTop=0};
@@ -1293,10 +1300,13 @@ const HS=[
    d.list([['👕','0/1']]);await d.wait(600);await d.dragPiece(0,[3,4]);d.cells['3_4'].classList.add('x');await d.wait(300);
    d.cells['3_2'].classList.add('p');d.cells['3_2'].style.setProperty('--c','#b48cff');await d.wait(500);
    d.cells['3_4'].classList.remove('x');d.zipRow(3,[0]);d.setList(0,'1/1');await d.wait(1400)}],
- ['Stack duplicates','Same item twice or more? Drag one ✔ onto another to stack them (×2, ×3…) in a single square and free space.',async d=>{
-   d.grid(5,5);d.mark(1,1,'🧴','k');d.mark(1,3,'🧴','k');d.mark(3,3,'🧴','k');d.list([['🧴','3/3']]);await d.wait(700);
-   await d.dragCell([1,1],[3,3]);d.stack(3,3,2);d.cellOut(1,1);await d.wait(500);
-   await d.dragCell([1,3],[3,3]);d.stack(3,3,3);d.cellOut(1,3);await d.wait(1300)}],
+ ['Stack duplicates','Once a line is zipped, your list items stay ✔. If you end up with the same item twice or more, drag one ✔ onto another to stack them (×2, ×3…) and free space. Only ✔ items can be stacked.',async d=>{
+   d.grid(5,5);d.fill([[1,0],[1,2],[1,3],[1,4],[3,0],[3,1],[3,2],[3,4]],'#b48cff');d.mark(1,0,'🧴');d.mark(3,0,'🧴');
+   d.piece(0,'🧴','#b48cff',[[0,0]]);d.piece(1,'🟪','#b48cff',[[0,0]]);d.list([['🧴','0/3']]);await d.wait(600);
+   await d.dragPiece(0,[1,1]);await d.wait(300);d.zipRow(1,[0,1]);d.setList(0,'2/3');await d.wait(700);
+   await d.dragPiece(1,[3,3]);await d.wait(300);d.zipRow(3,[0]);d.setList(0,'3/3');await d.wait(900);
+   await d.dragCell([1,0],[3,0]);d.stack(3,0,2);d.cellOut(1,0);await d.wait(500);
+   await d.dragCell([1,1],[3,0]);d.stack(3,0,3);d.cellOut(1,1);await d.wait(1300)}],
  ['Golden gift 🎁','Every 3 zips you get a golden piece that fits anywhere. Use it to rescue a tough spot!',async d=>{
    d.grid(5,5);d.fill([[2,0],[2,1],[2,3],[2,4]],'#d9b98a');d.piece(0,'🎁','#ffc83d',[[0,0]]);
    await d.wait(500);await d.dragPiece(0,[2,2]);await d.wait(300);d.zipRow(2,[]);await d.wait(1200)}],
