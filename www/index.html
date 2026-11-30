@@ -208,6 +208,9 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .dmsg{position:absolute;left:6px;right:6px;top:190px;text-align:center;font-weight:900;font-size:14px;min-height:20px}
 .dzl{position:absolute;left:6px;top:12px;font-size:11px;font-weight:900;color:#ffe27a;width:76px}
 .dtray .dbtn{align-self:center}
+.dpc .dc:not(.p){background:transparent;box-shadow:none}
+body.inhelp #cine{z-index:400}
+.dclose{position:absolute;left:50%;top:192px;transform:translateX(-50%);width:176px;margin:0!important;font-size:14px!important;padding:9px!important}
 /* aeropuerto */
 #cine{position:fixed;inset:0;z-index:150;background:linear-gradient(180deg,#0f2a3a 0%,#2a5a74 52%,#8fb8c8 100%);overflow:hidden}
 #cine .cap{position:absolute;top:7%;left:0;right:0;text-align:center;font-size:23px;font-weight:900;text-shadow:0 3px 8px #0008;padding:0 14px;min-height:60px}
@@ -1386,9 +1389,11 @@ function mkDemo(stage,tok){
   D.setNeed=n=>{D.need=n;D.ids=Object.keys(n);const l=mk('dlist');D.ids.forEach(id=>{const r=mk('');r.innerHTML=`${id} <span></span>`;l.appendChild(r)});stage.appendChild(l);D.l=l;D.refreshList()};
   D.refreshList=pop=>{if(!D.l)return;D.ids.forEach((id,i)=>{const r=D.l.children[i];r.lastElementChild.textContent=(D.got[id]||0)+'/'+D.need[id];if(id===pop)r.animate([{transform:'scale(1.4)'},{transform:'scale(1)'}],{duration:400})})};
   D.weight=()=>Object.values(D.data).reduce((s,d)=>s+(d.em?(DW[d.em]||1)*(d.cnt||1):0),0);
-  D.hud=lim=>{D.limit=lim;const h=mk('dhud');h.innerHTML='<div class="wt"></div><div class="wb"><i></i></div>';const b=mk('dbtn','🧳 '+t('Close suitcase'));b.style.cssText='font-size:11px;margin-top:6px;text-align:center';h.appendChild(b);stage.appendChild(h);D.hudEl=h;D.closeBtn=b;D.updHud()};
+  D.hud=lim=>{D.limit=lim;const h=mk('dhud');h.innerHTML='<div class="wt"></div><div class="wb"><i></i></div>';stage.appendChild(h);D.hudEl=h;
+    const b=document.createElement('button');b.className='btn closebtn dclose';b.textContent='🧳 '+t('Close suitcase');stage.appendChild(b);D.closeBtn=b;D.updHud()};
   D.updHud=()=>{if(!D.hudEl)return;const w=D.weight(),over=w>D.limit+1e-9;D.hudEl.querySelector('.wt').textContent=`⚖️ ${w} / ${D.limit} kg`;D.hudEl.querySelector('.wt').style.color=over?'#ff7a6e':'#fff';
-    const i=D.hudEl.querySelector('.wb i');i.style.width=Math.min(100,w/D.limit*100)+'%';i.style.background=over?'#ff5a52':'linear-gradient(90deg,#7be0a4,#ffc83d)'};
+    const i=D.hudEl.querySelector('.wb i');i.style.width=Math.min(100,w/D.limit*100)+'%';i.style.background=over?'#ff5a52':'linear-gradient(90deg,#7be0a4,#ffc83d)';
+    const done=D.ids.every(id=>(D.got[id]||0)>=D.need[id]);D.closeBtn.disabled=!done;D.closeBtn.classList.toggle('ready',done)};
   D.zl=()=>{if(!D.zlEl){D.zlEl=mk('dzl');stage.appendChild(D.zlEl)}D.zlEl.textContent='🎁 '+t('in {0} zips',Math.max(0,3-D.zips))};
   D.tray=()=>{if(!D._tray){D._tray=mk('dtray');stage.appendChild(D._tray)}return D._tray};
   D.fillPiece=(p,em,col,cells)=>{p.innerHTML='';const R=Math.max(...cells.map(x=>x[0]))+1,C=Math.max(...cells.map(x=>x[1]))+1;p.style.gridTemplateColumns=`repeat(${C},30px)`;
@@ -1428,11 +1433,16 @@ function mkDemo(stage,tok){
   D.close=async()=>{await D.tapEl(D.closeBtn);
     const done=D.ids.every(id=>(D.got[id]||0)>=D.need[id]);
     if(!done){D.msg(t('Pack everything on your list first'),'#ffb0ae');return 'list'}
-    const w=D.weight();
-    if(w>D.limit+1e-9){const heavy=[...new Set(Object.values(D.data).filter(d=>d.em&&!D.need[d.em]).map(d=>d.em))];D.msg(t('⚖️ Overweight: remove {0}',heavy.join(' ')),'#ff7a6e');return 'weight'}
-    const bans=[...new Set(Object.values(D.data).filter(d=>BAN.includes(d.em)).map(d=>d.em))];
-    if(bans.length){D.msg(t('✖ BANNED: {0}',bans.join(' ')),'#ff7a6e');return 'ban'}
-    D.msg(t('Scanner clear ✈️'),'#7be0a4');return 'ok'};
+    const dem=(em,nm)=>{const k='demo_'+em;if(!ITEMS[k])ITEMS[k]={e:em,n:nm,sh:'sq'};return k};
+    const NM={'💧':lang==='es'?'Agua':'Water','🔪':lang==='es'?'Cuchillo':'Knife','🔫':lang==='es'?'Pistola':'Gun'};
+    const lv={items:D.ids.map(e=>[dem(e,e),D.need[e]])};
+    const bans=[...new Set(Object.values(D.data).filter(d=>BAN.includes(d.em)).map(d=>d.em))].map(e=>dem(e,NM[e]));
+    const wi={w:D.weight(),limit:D.limit},over=wi.w>wi.limit+1e-9;
+    document.body.classList.add('inhelp');
+    const wd=setInterval(()=>{if(!D.alive()){const k=document.getElementById('skip');if(k)k.click()}},150);
+    let ok=false;try{ok=await cinematic(lv,{flag:'🇫🇷',dest:'París',en:'Paris'},bans,wi)}finally{clearInterval(wd);document.body.classList.remove('inhelp');const c=document.getElementById('cine');if(c)c.remove()}
+    if(!D.alive())throw 0;
+    return ok?'ok':over?'weight':'ban'};
   D.merge=async(a,b)=>{const ea=D.cells[a.join('_')],tb=D.cells[b.join('_')];ea.style.zIndex=6;await D.drag(ea,tb);
     const da=D.data[a.join('_')],db=D.data[b.join('_')];db.cnt=(db.cnt||1)+(da.cnt||1);delete D.data[a.join('_')];D.draw(a[0],a[1]);D.draw(b[0],b[1]);
     D.cells[b.join('_')].animate([{transform:'scale(1.5)'},{transform:'none'}],{duration:350});await D.wait(500)};
@@ -1449,14 +1459,12 @@ async function showSlide(i){
   $('hTitle').textContent=t(h[0]);$('hCap').textContent=t(h[1]);
   $('hDots').innerHTML=HS.map((_,k)=>`<i class="${k===hi?'on':''}"></i>`).join('');
   const st=$('hStage');
-  while(true){
-    st.innerHTML='';const D=mkDemo(st,tok);
-    try{await h[2](D);await D.wait(900)}catch(e){return}
-    if(!D.alive())return;
-  }
+  st.innerHTML='';const D=mkDemo(st,tok);
+  try{await h[2](D);await D.wait(1800)}catch(e){return}
+  if(D.alive())showSlide(hi+1);
 }
 let hAuto=null;
-function openHelp(){hi=0;$('help').classList.remove('hidden');$('hlpClose').textContent=t('Got it!');showSlide(0);clearInterval(hAuto);hAuto=setInterval(()=>{if($('help').classList.contains('hidden'))clearInterval(hAuto);else showSlide(hi+1)},13000)}
+function openHelp(){hi=0;$('help').classList.remove('hidden');$('hlpClose').textContent=t('Got it!');showSlide(0);clearInterval(hAuto)}
 function closeHelp(){$('help').classList.add('hidden');hTok++;clearInterval(hAuto);try{localStorage.setItem('maleta5_help','1')}catch(e){}}
 $('bHelp').onclick=()=>{if(!busy)openHelp()};
 $('hlpClose').onclick=closeHelp;$('hlpX').onclick=closeHelp;
