@@ -646,7 +646,7 @@ class Game{
     if(ids.length){this.scanFails++;return{ok:false,reason:'ban',ids}}
     this.status='won';return{ok:true};
   }
-  stuck(){return this.status==='play'&&!this.tray.some(p=>p&&this.fits(p))&&!this.clean()}
+  stuck(){return this.status==='play'&&!this.tray.some(p=>p&&this.fits(p))&&!(this.clean()&&this.weight()<=this.limit+1e-9)}
   checkLost(){
     if(this.status==='play'&&this.discards===0&&this.stuck())this.status='lost';
   }
