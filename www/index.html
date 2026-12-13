@@ -1221,7 +1221,7 @@ const PAGE=12;let homePage=0;
 function kickHome(){const h=$('home');[0,150,600].forEach(ms=>setTimeout(()=>{h.style.overflowY='hidden';void h.offsetHeight;h.style.overflowY='auto'},ms))}
 function renderHome(){
   const n=LEVELS.length,pages=Math.ceil(n/PAGE);homePage=Math.max(0,Math.min(pages-1,homePage));
-  let h=`<div class="hh"><div class="hl">🧳 LUGGIFLY</div><div class="tools"><button class="ibtn" id="hLang" style="font-size:13px;font-weight:900">${lang==='en'?'EN':'ES'}</button><button class="ibtn" id="hNew" title="TEST: new player">🧪</button><button class="ibtn" id="hHelp" style="font-weight:900">❓</button><button class="ibtn" id="hSnd">${muted?'🔇':'🔊'}</button></div></div>
+  let h=`<div class="hh"><div class="hl">🧳 LUGGIFLY</div><div class="tools"><button class="ibtn" id="hLang" style="font-size:13px;font-weight:900">${lang==='en'?'EN':'ES'}</button><button class="ibtn" id="hHelp" style="font-weight:900">❓</button><button class="ibtn" id="hSnd">${muted?'🔇':'🔊'}</button></div></div>
   <div class="hs"><span>${prog.done>=n?t('🎉 You visited every destination!'):t('Pick your next destination ✈️')}</span><span>${t('{0} / {1} destinations',Math.min(prog.done,n),n)}</span></div>
   <div class="hnav"><button class="ibtn" id="hPrev" ${homePage<=0?'disabled':''}>◀</button><b>${t('World {0}',homePage+1)} <small>· ${homePage+1}/${pages}</small></b><button class="ibtn" id="hNext" ${homePage>=pages-1?'disabled':''}>▶</button></div><div id="hgrid">`;
   for(let i=homePage*PAGE;i<Math.min(n,(homePage+1)*PAGE);i++){
@@ -1231,8 +1231,6 @@ function renderHome(){
   h+='</div>';
   $('home').innerHTML=h;
   $('hLang').onclick=()=>{lang=lang==='en'?'es':'en';try{localStorage.setItem('maleta_lang',lang)}catch(e){}applyLang()};
-  $('hNew').onclick=()=>{const bt=$('hNew');if(!bt.dataset.arm){bt.dataset.arm='1';bt.textContent='🧪 ?';bt.style.width='auto';bt.style.padding='0 8px';setTimeout(()=>{delete bt.dataset.arm;bt.textContent='🧪';bt.style.padding=''},2500);return}
-    try{lsKeys().filter(k=>/^maleta|^luggifly/i.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()};
   $('hHelp').onclick=openHelp;
   $('hSnd').onclick=()=>{muted=!muted;$('bSnd').textContent=muted?'🔇':'🔊';renderHome()};
   $('hPrev').onclick=()=>{homePage--;renderHome();$('home').scrollTop=0};
